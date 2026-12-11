@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --rosa: #EE7893;
+  --rosa-fuerte: #E8527A;
+  --rosa-cta: #C8325B;
+  --rosa-texto: #B5264E;
+  --rosa-suave: #FDE8EE;
+  --menta: #BFE8D4;
+  --menta-fuerte: #2E8B6E;
+  --verde-cinta: #9DBFA6;
+  --tinta: #1F2A37;
+  --crema: #FFFBFC;
+  --whatsapp: #25D366;
+  --whatsapp-cta: #15803D;
+}
+
+@theme inline {
+  --color-rosa: var(--rosa);
+  --color-rosa-fuerte: var(--rosa-fuerte);
+  --color-rosa-cta: var(--rosa-cta);
+  --color-rosa-texto: var(--rosa-texto);
+  --color-rosa-suave: var(--rosa-suave);
+  --color-menta: var(--menta);
+  --color-menta-fuerte: var(--menta-fuerte);
+  --color-verde-cinta: var(--verde-cinta);
+  --color-tinta: var(--tinta);
+  --color-crema: var(--crema);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-cta: var(--whatsapp-cta);
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-script: var(--font-dancing), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--crema);
+  color: var(--tinta);
+  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rosa-fuerte);
+  outline-offset: 2px;
+}
+
+.sg-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(238, 120, 147, 0.15);
+}
+
+.sg-wave-bg {
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(253, 232, 238, 0.85) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(191, 232, 212, 0.55) 0%, transparent 36%),
+    radial-gradient(circle at 85% 75%, rgba(253, 232, 238, 0.7) 0%, transparent 40%),
+    radial-gradient(circle at 12% 85%, rgba(191, 232, 212, 0.45) 0%, transparent 35%);
+}
+
+.sg-intro-enter {
+  animation: sgFadeScale 0.65s ease-out both;
+}
+
+.sg-heart-beat {
+  animation: sgHeartBeat 0.9s ease-in-out 0.45s 1 both;
+}
+
+@keyframes sgFadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sgHeartBeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
