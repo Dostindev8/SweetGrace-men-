@@ -1,10 +1,5 @@
 import { BUSINESS } from "@/config/business";
-import {
-  FacebookIcon,
-  InstagramIcon,
-  TikTokIcon,
-  WhatsAppIcon,
-} from "@/components/BrandIcons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
 
 export function Footer() {
@@ -35,26 +30,6 @@ export function Footer() {
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
-
-          {/* URLs reales pendientes del cliente — no inventar enlaces */}
-          <span
-            role="link"
-            aria-disabled="true"
-            title="Facebook por confirmar"
-            className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-white/10 text-white/55"
-          >
-            <FacebookIcon className="h-5 w-5" />
-            <span className="sr-only">Facebook (enlace por confirmar)</span>
-          </span>
-          <span
-            role="link"
-            aria-disabled="true"
-            title="TikTok por confirmar"
-            className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-white/10 text-white/55"
-          >
-            <TikTokIcon className="h-5 w-5" />
-            <span className="sr-only">TikTok (enlace por confirmar)</span>
-          </span>
         </div>
       </div>
     </footer>

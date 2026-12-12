@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { BUSINESS } from "@/config/business";
 import { CATALOG } from "@/data/catalog";
-import { PROMO_FLAN_IMAGE } from "@/data/product-images";
+import {
+  FEATURED_PRODUCT_IDS,
+  PROMO_FLAN_IMAGE,
+} from "@/data/product-images";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
 import { CART_STORAGE_KEY, useCartStore } from "@/store/cart";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -70,7 +73,9 @@ export function MenuExperience() {
 
   const filteredProducts = useMemo(() => {
     const query = normalizeText(searchQuery);
-    return CATALOG.filter((product) => {
+    const featuredSet = new Set<string>(FEATURED_PRODUCT_IDS);
+
+    let products = CATALOG.filter((product) => {
       if (
         selectedCategory !== "all" &&
         product.category !== selectedCategory
@@ -80,6 +85,22 @@ export function MenuExperience() {
       if (!query) return true;
       return normalizeText(product.name).includes(query);
     });
+
+    // Vista "Todos" sin búsqueda = las 8 fotos reales del mockup (orden exacto)
+    if (selectedCategory === "all" && !query) {
+      products = FEATURED_PRODUCT_IDS.map((id) =>
+        CATALOG.find((p) => p.id === id)
+      ).filter((p): p is NonNullable<typeof p> => Boolean(p));
+    } else if (!query) {
+      // En categoría: productos con foto dedicada primero
+      products = [...products].sort((a, b) => {
+        const aScore = featuredSet.has(a.id) ? 0 : 1;
+        const bScore = featuredSet.has(b.id) ? 0 : 1;
+        return aScore - bScore;
+      });
+    }
+
+    return products;
   }, [selectedCategory, searchQuery]);
 
   return (
@@ -105,8 +126,8 @@ export function MenuExperience() {
                 Nuestro Menú
               </h2>
               <p className="mt-1 text-sm font-semibold text-[var(--tinta)]/75">
-                Todos los precios en pesos dominicanos (RD$). Elige presentación
-                y cantidad.
+                Postres con fotos reales · precios en RD$. Elige presentación y
+                agrega al carrito.
               </p>
             </div>
 
@@ -206,9 +227,11 @@ export function MenuExperience() {
                       <ProductCard key={product.id} product={product} />
                     ))}
                   </div>
-                  <p className="mt-6 text-center text-sm font-bold text-[var(--rosa-texto)]">
-                    * De temporada
-                  </p>
+                  {filteredProducts.some((p) => p.seasonal) && (
+                    <p className="mt-6 text-center text-sm font-bold text-[var(--rosa-texto)]">
+                      * De temporada
+                    </p>
+                  )}
                 </>
               )
             ) : (
@@ -280,40 +303,44 @@ export function MenuExperience() {
           </div>
         </section>
 
-        <section
-          aria-label="Compromisos Sweet Grace"
-          className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6"
-        >
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-[var(--rosa)]/20 bg-white/95 px-6 py-5 text-sm font-bold text-[var(--tinta)] shadow-sm">
-            {BUSINESS.features.showTrustClaims && (
-              <>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck
-                    className="h-5 w-5 text-[var(--menta-fuerte)]"
-                    aria-hidden="true"
-                  />
-                  Compra Segura
-                </span>
-                <span className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block" aria-hidden="true" />
-                <span className="inline-flex items-center gap-2">
-                  <Truck
-                    className="h-5 w-5 text-[var(--rosa-texto)]"
-                    aria-hidden="true"
-                  />
-                  Entrega Rápida
-                </span>
-                <span className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block" aria-hidden="true" />
-              </>
-            )}
-            <span className="inline-flex items-center gap-2">
-              <Heart
-                className="h-5 w-5 fill-[var(--rosa)] text-[var(--rosa-texto)]"
+        {BUSINESS.features.showTrustClaims && (
+          <section
+            aria-label="Compromisos Sweet Grace"
+            className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6"
+          >
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-[var(--rosa)]/20 bg-white/95 px-6 py-5 text-sm font-bold text-[var(--tinta)] shadow-sm">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck
+                  className="h-5 w-5 text-[var(--menta-fuerte)]"
+                  aria-hidden="true"
+                />
+                Compra Segura
+              </span>
+              <span
+                className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block"
                 aria-hidden="true"
               />
-              Hecho con Amor
-            </span>
-          </div>
-        </section>
+              <span className="inline-flex items-center gap-2">
+                <Truck
+                  className="h-5 w-5 text-[var(--rosa-texto)]"
+                  aria-hidden="true"
+                />
+                Entrega Rápida
+              </span>
+              <span
+                className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block"
+                aria-hidden="true"
+              />
+              <span className="inline-flex items-center gap-2">
+                <Heart
+                  className="h-5 w-5 fill-[var(--rosa)] text-[var(--rosa-texto)]"
+                  aria-hidden="true"
+                />
+                Hecho con Amor
+              </span>
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

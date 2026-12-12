@@ -1,6 +1,6 @@
 /**
  * Real product image map (WebP preferred).
- * Fallback: category SVG illustrations already in public/images/products/.
+ * Never falls back to SVG illustrations for the storefront.
  */
 export type ProductImageAsset = {
   src: string;
@@ -33,7 +33,19 @@ export const BACKGROUND_MESH = {
   fallbackSrc: "/images/backgrounds/manchas-pastel.png",
 } as const;
 
-/** productId → real photo (only when available) */
+/** Mockup-featured product order (real photos) */
+export const FEATURED_PRODUCT_IDS = [
+  "cheesecake-tradicional",
+  "cheesecake-oreo",
+  "cheesecake-peanut-butter",
+  "pecan-pie-cheesecake",
+  "brownies",
+  "fondant-de-chocolate",
+  "lemon-pie",
+  "quesillo",
+] as const;
+
+/** productId → real photo */
 export const PRODUCT_IMAGES: Record<string, ProductImageAsset> = {
   "cheesecake-tradicional": {
     src: `${PRODUCTOS}/cheesecake-tradicional.webp`,
@@ -93,29 +105,34 @@ export const PRODUCT_IMAGES: Record<string, ProductImageAsset> = {
   },
 };
 
+/** Category-level real photo fallbacks (no SVG illustrations) */
+const CATEGORY_FALLBACK: Record<string, ProductImageAsset> = {
+  cheesecakes: PRODUCT_IMAGES["cheesecake-tradicional"]!,
+  "brownies-fondant": PRODUCT_IMAGES.brownies!,
+  "otros-postres": PRODUCT_IMAGES["lemon-pie"]!,
+  bizcochos: PRODUCT_IMAGES["fondant-de-chocolate"]!,
+  flanes: PROMO_FLAN_IMAGE,
+  galletas: PRODUCT_IMAGES.brownies!,
+};
+
 export function getProductImage(
   productId: string,
   categoryId: string
 ): ProductImageAsset {
   const mapped = PRODUCT_IMAGES[productId];
   if (mapped) return mapped;
-  return {
-    src: `/images/products/${categoryId}.svg`,
-    alt: `Ilustración de postre Sweet Grace — categoría ${categoryId}`,
-    width: 400,
-    height: 400,
-  };
+
+  const categoryFallback = CATEGORY_FALLBACK[categoryId];
+  if (categoryFallback) {
+    return {
+      ...categoryFallback,
+      alt: `Postre Sweet Grace — ${categoryId.replace(/-/g, " ")}`,
+    };
+  }
+
+  return HERO_IMAGE;
 }
 
-/** All public image paths that must exist for production readiness */
-export const REQUIRED_IMAGE_PATHS = [
-  HERO_IMAGE.src,
-  HERO_IMAGE.fallbackSrc,
-  PROMO_FLAN_IMAGE.src,
-  PROMO_FLAN_IMAGE.fallbackSrc,
-  BACKGROUND_MESH.src,
-  BACKGROUND_MESH.fallbackSrc,
-  ...Object.values(PRODUCT_IMAGES).flatMap((img) =>
-    [img.src, img.fallbackSrc].filter(Boolean)
-  ),
-] as string[];
+export function hasDedicatedPhoto(productId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(PRODUCT_IMAGES, productId);
+}

@@ -16,9 +16,10 @@ export const BUSINESS = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sweetgrace-rho.vercel.app",
   // Flags de funcionalidad (fácil de apagar sin tocar lógica)
   features: {
-    showChristmasCollection: true, // Sección 5
-    // Mockup objetivo muestra la franja de confianza; copy institucional de marca.
-    showTrustClaims: true,
-    showUnverifiedSocial: false, // Facebook/TikTok sin URLs reales → deshabilitados
+    // Oculto para coincidir con el mockup objetivo actual (sin sección navideña visible)
+    showChristmasCollection: false,
+    // Mockup actual no muestra franja de confianza extendida
+    showTrustClaims: false,
+    showUnverifiedSocial: false, // Facebook/TikTok eliminados del footer
   },
 } as const;

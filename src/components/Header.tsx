@@ -47,15 +47,22 @@ export function Header({ cartTriggerRef }: HeaderProps) {
           </button>
 
           <nav aria-label="Navegación principal" className="hidden md:flex md:items-center md:gap-2">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm font-bold text-[var(--tinta)] transition hover:bg-[var(--rosa-suave)] hover:text-[var(--rosa-texto)]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isHome = link.href === "#inicio";
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm font-bold transition ${
+                    isHome
+                      ? "bg-[var(--rosa-cta)] text-white shadow-sm"
+                      : "text-[var(--tinta)] hover:bg-[var(--rosa-suave)] hover:text-[var(--rosa-texto)]"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
 

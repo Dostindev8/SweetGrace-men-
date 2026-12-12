@@ -22,7 +22,7 @@ export function VariantPicker({
     <div
       role="radiogroup"
       aria-label={`Presentaciones de ${productName}`}
-      className="flex flex-wrap gap-1.5"
+      className="flex flex-wrap items-center justify-center gap-1.5"
     >
       {variants.map((variant) => {
         const isSelected = variant.id === selectedVariantId;

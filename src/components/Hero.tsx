@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight, Heart, Sparkles } from "lucide-react";
+import { ChevronRight, Heart } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { HERO_IMAGE } from "@/data/product-images";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
@@ -31,16 +31,8 @@ export function Hero() {
                 className="h-6 w-6 fill-[var(--rosa)] text-[var(--rosa-texto)] sm:h-7 sm:w-7"
                 aria-hidden="true"
               />
-              <Sparkles
-                className="hidden h-5 w-5 text-[var(--rosa-fuerte)] sm:block"
-                aria-hidden="true"
-              />
             </span>
           </h1>
-
-          <p className="mt-4 max-w-xl text-base font-semibold text-[var(--tinta)]/85 sm:text-lg md:mx-0 mx-auto">
-            Postres hechos con amor, para cada ocasión.
-          </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <a
