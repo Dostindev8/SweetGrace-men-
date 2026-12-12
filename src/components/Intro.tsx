@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SITE } from "@/data/site";
-import { HERO_IMAGE, PRODUCT_IMAGES, PROMO_FLAN_IMAGE } from "@/data/product-images";
+import { HERO_IMAGE, PROMO_FLAN_IMAGE } from "@/data/product-images";
 
 const INTRO_SESSION_KEY = "sweetgrace-intro-seen-v2";
 const MIN_DURATION_MS = 3200;
@@ -35,12 +35,12 @@ function loadImage(src: string): Promise<void> {
 async function preloadCriticalAssets(
   onProgress: (ratio: number) => void
 ): Promise<void> {
+  // Solo assets del primer pantallazo — evita TBT alto por decode masivo
   const urls = [
     SITE.brand.logoPng,
     SITE.intro.imageSrc,
     HERO_IMAGE.src,
     PROMO_FLAN_IMAGE.src,
-    ...Object.values(PRODUCT_IMAGES).map((p) => p.src),
   ];
 
   let done = 0;

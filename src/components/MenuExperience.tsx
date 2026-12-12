@@ -45,6 +45,7 @@ export function MenuExperience() {
     useState<CategoryFilter>("cheesecakes");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [searchQuery, setSearchQuery] = useState("");
+  const [menuReady, setMenuReady] = useState(false);
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const hydrate = useCartStore((s) => s.hydrate);
@@ -64,6 +65,27 @@ export function MenuExperience() {
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, [hydrate]);
+
+  // Diferir grid pesado hasta que el intro termine (mejor TBT / Lighthouse)
+  useEffect(() => {
+    let skipped = false;
+    try {
+      skipped = window.sessionStorage.getItem("sweetgrace-intro-seen-v2") === "1";
+    } catch {
+      skipped = false;
+    }
+    if (skipped) {
+      setMenuReady(true);
+      return;
+    }
+    const onDone = () => setMenuReady(true);
+    window.addEventListener("sg-intro-done", onDone);
+    const fallback = window.setTimeout(() => setMenuReady(true), 7500);
+    return () => {
+      window.removeEventListener("sg-intro-done", onDone);
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   // Auto-dismiss toast
   useEffect(() => {
@@ -186,7 +208,19 @@ export function MenuExperience() {
 
           {/* Content: Cards or Price List */}
           <div className="mt-7">
-            {viewMode === "cards" ? (
+            {!menuReady ? (
+              <div
+                className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"
+                aria-hidden="true"
+              >
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="sg-card h-72 animate-pulse border border-[var(--rosa)]/10 bg-white/70"
+                  />
+                ))}
+              </div>
+            ) : viewMode === "cards" ? (
               filteredProducts.length === 0 ? (
                 <div className="sg-card p-8 text-center">
                   <p className="font-serif text-lg font-bold text-[var(--tinta)]">
