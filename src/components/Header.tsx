@@ -89,7 +89,8 @@ export function Header({ cartTriggerRef }: HeaderProps) {
             <span
               aria-live="polite"
               data-testid="header-cart-count"
-              className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--rosa-cta)] px-1.5 text-xs font-extrabold text-white"
+              key={count}
+              className="sg-badge-pop inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--rosa-cta)] px-1.5 text-xs font-extrabold text-white"
             >
               {count}
             </span>

@@ -1,0 +1,121 @@
+/**
+ * Real product image map (WebP preferred).
+ * Fallback: category SVG illustrations already in public/images/products/.
+ */
+export type ProductImageAsset = {
+  src: string;
+  fallbackSrc?: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+const PRODUCTOS = "/images/productos";
+
+export const HERO_IMAGE: ProductImageAsset = {
+  src: `${PRODUCTOS}/hero-cheesecake-fresa.webp`,
+  fallbackSrc: `${PRODUCTOS}/hero-cheesecake-fresa.png`,
+  alt: "Cheesecake tradicional de Sweet Grace con salsa y fresas frescas sobre plato blanco",
+  width: 900,
+  height: 900,
+};
+
+export const PROMO_FLAN_IMAGE: ProductImageAsset = {
+  src: `${PRODUCTOS}/flan.webp`,
+  fallbackSrc: `${PRODUCTOS}/flan.png`,
+  alt: "Flan de leche suave con caramelo ámbar sobre plato blanco",
+  width: 800,
+  height: 600,
+};
+
+export const BACKGROUND_MESH = {
+  src: "/images/backgrounds/manchas-pastel.webp",
+  fallbackSrc: "/images/backgrounds/manchas-pastel.png",
+} as const;
+
+/** productId → real photo (only when available) */
+export const PRODUCT_IMAGES: Record<string, ProductImageAsset> = {
+  "cheesecake-tradicional": {
+    src: `${PRODUCTOS}/cheesecake-tradicional.webp`,
+    fallbackSrc: `${PRODUCTOS}/cheesecake-tradicional.png`,
+    alt: "Cheesecake tradicional con salsa de fresa y fresas frescas",
+    width: 600,
+    height: 600,
+  },
+  "cheesecake-oreo": {
+    src: `${PRODUCTOS}/cheesecake-oreo.webp`,
+    fallbackSrc: `${PRODUCTOS}/cheesecake-oreo.png`,
+    alt: "Cheesecake de Oreo con base de galleta de chocolate y trozos de Oreo",
+    width: 600,
+    height: 600,
+  },
+  "cheesecake-peanut-butter": {
+    src: `${PRODUCTOS}/cheesecake-peanut-butter.webp`,
+    fallbackSrc: `${PRODUCTOS}/cheesecake-peanut-butter.png`,
+    alt: "Cheesecake de peanut butter con cobertura de maní glaseado",
+    width: 600,
+    height: 600,
+  },
+  "pecan-pie-cheesecake": {
+    src: `${PRODUCTOS}/cheesecake-pecan-pie.webp`,
+    fallbackSrc: `${PRODUCTOS}/cheesecake-pecan-pie.png`,
+    alt: "Pecan Pie Cheesecake con nueces pecanas glaseadas y caramelo",
+    width: 600,
+    height: 600,
+  },
+  brownies: {
+    src: `${PRODUCTOS}/brownies.webp`,
+    fallbackSrc: `${PRODUCTOS}/brownies.png`,
+    alt: "Torre de brownies de chocolate fudgy de Sweet Grace",
+    width: 600,
+    height: 600,
+  },
+  "fondant-de-chocolate": {
+    src: `${PRODUCTOS}/fondant-chocolate.webp`,
+    fallbackSrc: `${PRODUCTOS}/fondant-chocolate.png`,
+    alt: "Fondant de chocolate con nueces, textura densa y húmeda",
+    width: 600,
+    height: 600,
+  },
+  "lemon-pie": {
+    src: `${PRODUCTOS}/lemon-pie.webp`,
+    fallbackSrc: `${PRODUCTOS}/lemon-pie.png`,
+    alt: "Rebanada de Lemon Pie con crema de limón, merengue y ralladura de lima",
+    width: 600,
+    height: 600,
+  },
+  quesillo: {
+    src: `${PRODUCTOS}/quesillo.webp`,
+    fallbackSrc: `${PRODUCTOS}/quesillo.png`,
+    alt: "Porción de quesillo con cobertura de caramelo dorado",
+    width: 600,
+    height: 600,
+  },
+};
+
+export function getProductImage(
+  productId: string,
+  categoryId: string
+): ProductImageAsset {
+  const mapped = PRODUCT_IMAGES[productId];
+  if (mapped) return mapped;
+  return {
+    src: `/images/products/${categoryId}.svg`,
+    alt: `Ilustración de postre Sweet Grace — categoría ${categoryId}`,
+    width: 400,
+    height: 400,
+  };
+}
+
+/** All public image paths that must exist for production readiness */
+export const REQUIRED_IMAGE_PATHS = [
+  HERO_IMAGE.src,
+  HERO_IMAGE.fallbackSrc,
+  PROMO_FLAN_IMAGE.src,
+  PROMO_FLAN_IMAGE.fallbackSrc,
+  BACKGROUND_MESH.src,
+  BACKGROUND_MESH.fallbackSrc,
+  ...Object.values(PRODUCT_IMAGES).flatMap((img) =>
+    [img.src, img.fallbackSrc].filter(Boolean)
+  ),
+] as string[];

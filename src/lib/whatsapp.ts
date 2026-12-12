@@ -58,7 +58,7 @@ export function buildWhatsAppUrl(message: string): string {
 
 export function buildGenericInquiryUrl(): string {
   return buildWhatsAppUrl(
-    "Hola Sweet Grace, quisiera información de sus postres 🌸"
+    "Hola Sweet Grace 💕 Me gustaría hacer un pedido, ¿me ayudan?"
   );
 }
 

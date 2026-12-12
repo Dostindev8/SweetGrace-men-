@@ -1,25 +1,21 @@
 import { BUSINESS } from "@/config/business";
-import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  TikTokIcon,
+  WhatsAppIcon,
+} from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
 
 export function Footer() {
   return (
-    <footer
-      id="contacto"
-      className="mt-8 bg-[var(--rosa-cta)] text-white"
-    >
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-left">
-        <div>
-          <p className="font-serif text-lg font-bold">
-            {BUSINESS.name} · Postres que endulzan momentos
-          </p>
-          <p className="mt-1 text-xs font-semibold text-white/90">
-            Pedidos por WhatsApp: {BUSINESS.whatsappDisplay} · Instagram @
-            {BUSINESS.instagramHandle}
-          </p>
-        </div>
+    <footer id="contacto" className="mt-8 bg-[var(--rosa-footer)] text-white">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 py-6 text-center sm:flex-row sm:px-6 sm:text-left">
+        <p className="font-serif text-base font-bold sm:text-lg">
+          {BUSINESS.name} • Postres que endulzan momentos ♡
+        </p>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <a
             href={BUSINESS.instagramUrl}
             target="_blank"
@@ -39,6 +35,26 @@ export function Footer() {
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
+
+          {/* URLs reales pendientes del cliente — no inventar enlaces */}
+          <span
+            role="link"
+            aria-disabled="true"
+            title="Facebook por confirmar"
+            className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-white/10 text-white/55"
+          >
+            <FacebookIcon className="h-5 w-5" />
+            <span className="sr-only">Facebook (enlace por confirmar)</span>
+          </span>
+          <span
+            role="link"
+            aria-disabled="true"
+            title="TikTok por confirmar"
+            className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-white/10 text-white/55"
+          >
+            <TikTokIcon className="h-5 w-5" />
+            <span className="sr-only">TikTok (enlace por confirmar)</span>
+          </span>
         </div>
       </div>
     </footer>

@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --rosa: #EE7893;
-  --rosa-fuerte: #E8527A;
-  --rosa-cta: #C8325B;
-  --rosa-texto: #B5264E;
-  --rosa-suave: #FDE8EE;
-  --menta: #BFE8D4;
+  --rosa: #EA769D;
+  --rosa-fuerte: #EB5887;
+  --rosa-cta: #E45A86;
+  --rosa-texto: #D94874;
+  --rosa-suave: #FDD2DF;
+  --rosa-footer: #F76994;
+  --rosa-fondo: #FDD2DF;
+  --fondo-pagina: #FEF6FB;
+  --menta: #AFE8CE;
   --menta-fuerte: #2E8B6E;
   --verde-cinta: #9DBFA6;
+  --teal-oscuro: #1F3A3A;
   --tinta: #1F2A37;
-  --crema: #FFFBFC;
+  --crema: #FEF6FB;
   --whatsapp: #25D366;
-  --whatsapp-cta: #15803D;
+  --whatsapp-cta: #12A150;
+  --tarjeta-radio: 22px;
 }
 
 @theme inline {
@@ -21,9 +26,11 @@
   --color-rosa-cta: var(--rosa-cta);
   --color-rosa-texto: var(--rosa-texto);
   --color-rosa-suave: var(--rosa-suave);
+  --color-rosa-footer: var(--rosa-footer);
   --color-menta: var(--menta);
   --color-menta-fuerte: var(--menta-fuerte);
   --color-verde-cinta: var(--verde-cinta);
+  --color-teal-oscuro: var(--teal-oscuro);
   --color-tinta: var(--tinta);
   --color-crema: var(--crema);
   --color-whatsapp: var(--whatsapp);
@@ -39,7 +46,7 @@ html {
 }
 
 body {
-  background-color: var(--crema);
+  background-color: var(--fondo-pagina);
   color: var(--tinta);
   font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
@@ -53,16 +60,34 @@ body {
 
 .sg-card {
   background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(238, 120, 147, 0.15);
+  border-radius: var(--tarjeta-radio);
+  box-shadow: 0 8px 28px rgba(234, 118, 157, 0.14);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .sg-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(234, 118, 157, 0.2);
+  }
 }
 
 .sg-wave-bg {
+  background-color: var(--fondo-pagina);
   background-image:
-    radial-gradient(circle at 8% 12%, rgba(253, 232, 238, 0.85) 0%, transparent 38%),
-    radial-gradient(circle at 92% 10%, rgba(191, 232, 212, 0.55) 0%, transparent 36%),
-    radial-gradient(circle at 85% 75%, rgba(253, 232, 238, 0.7) 0%, transparent 40%),
-    radial-gradient(circle at 12% 85%, rgba(191, 232, 212, 0.45) 0%, transparent 35%);
+    url("/images/backgrounds/manchas-pastel.webp"),
+    radial-gradient(circle at 8% 12%, rgba(253, 210, 223, 0.85) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(175, 232, 206, 0.55) 0%, transparent 36%),
+    radial-gradient(circle at 85% 75%, rgba(253, 210, 223, 0.7) 0%, transparent 40%),
+    radial-gradient(circle at 12% 85%, rgba(175, 232, 206, 0.45) 0%, transparent 35%);
+  background-size: cover, auto, auto, auto, auto;
+  background-position: center, 0 0, 100% 0, 100% 100%, 0 100%;
+  background-repeat: no-repeat;
+}
+
+.sg-image-well {
+  background: linear-gradient(160deg, #fff7fa 0%, #ffe4ee 55%, #f7fff9 100%);
+  border-radius: 18px;
 }
 
 .sg-intro-enter {
@@ -71,6 +96,10 @@ body {
 
 .sg-heart-beat {
   animation: sgHeartBeat 0.9s ease-in-out 0.45s 1 both;
+}
+
+.sg-badge-pop {
+  animation: sgBadgePop 0.35s ease-out;
 }
 
 @keyframes sgFadeScale {
@@ -94,9 +123,27 @@ body {
   }
 }
 
+@keyframes sgBadgePop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .sg-card {
+    transition: none;
+  }
+  .sg-card:hover {
+    transform: none;
   }
   *,
   *::before,

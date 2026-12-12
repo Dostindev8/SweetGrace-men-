@@ -8,6 +8,7 @@ import {
   getFullProductTitle,
   type Product,
 } from "@/data/catalog";
+import { getProductImage } from "@/data/product-images";
 import { formatMoney } from "@/lib/money";
 import { MAX_QUANTITY, MIN_QUANTITY } from "@/lib/schema";
 import { useCartStore } from "@/store/cart";
@@ -35,6 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const fullTitle = getFullProductTitle(product);
   const categoryName = getCategoryDisplayName(product.category);
+  const image = getProductImage(product.id, product.category);
 
   const handleAdd = () => {
     addItem(product.id, activeVariant.id, quantity);
@@ -47,14 +49,16 @@ export function ProductCard({ product }: ProductCardProps) {
       data-testid={`product-card-${product.id}`}
       className="sg-card flex h-full flex-col overflow-hidden border border-[var(--rosa)]/15 p-3 sm:p-4"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[var(--rosa-suave)]/40">
-        <Image
-          src={`/images/products/${product.category}.svg`}
-          alt={`${fullTitle} — categoría ${categoryName} de Sweet Grace`}
-          fill
-          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
-          className="object-cover"
-        />
+      <div className="sg-image-well relative aspect-square w-full overflow-hidden p-2 sm:p-3">
+        <div className="relative h-full w-full">
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
+            className="object-contain"
+          />
+        </div>
         {product.seasonal && (
           <div className="absolute top-2 left-2">
             <SeasonalBadge />

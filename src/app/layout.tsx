@@ -25,13 +25,13 @@ const nunito = Nunito({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#EE7893",
+  themeColor: "#EA769D",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sweetgrace.vercel.app"),
+  metadataBase: new URL(BUSINESS.siteUrl),
   title: `${BUSINESS.name} | ${BUSINESS.tagline}`,
   description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
   openGraph: {

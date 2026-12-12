@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:images": "node scripts/verify-images.mjs",
+    "optimize:images": "node scripts/crop-product-assets.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",

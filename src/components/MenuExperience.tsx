@@ -2,9 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Heart, LayoutGrid, List, Search } from "lucide-react";
+import {
+  Heart,
+  LayoutGrid,
+  List,
+  Search,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import { BUSINESS } from "@/config/business";
 import { CATALOG } from "@/data/catalog";
+import { PROMO_FLAN_IMAGE } from "@/data/product-images";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
 import { CART_STORAGE_KEY, useCartStore } from "@/store/cart";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -171,7 +179,14 @@ export function MenuExperience() {
               filteredProducts.length === 0 ? (
                 <div className="sg-card p-8 text-center">
                   <p className="font-serif text-lg font-bold text-[var(--tinta)]">
-                    No encontramos postres con ese filtro
+                    {selectedCategory === "galletas" && !searchQuery
+                      ? "Muy pronto, galletas recién horneadas 🍪"
+                      : "No encontramos postres con ese filtro"}
+                  </p>
+                  <p className="mt-2 text-sm text-[var(--tinta)]/75">
+                    {selectedCategory === "galletas" && !searchQuery
+                      ? "Mientras tanto, prueba nuestros cheesecakes, flanes y brownies."
+                      : "Prueba otra categoría o limpia la búsqueda."}
                   </p>
                   <button
                     type="button"
@@ -214,21 +229,28 @@ export function MenuExperience() {
           aria-labelledby="cta-banner-heading"
           className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6"
         >
-          <div className="sg-card grid grid-cols-1 items-center gap-6 overflow-hidden border border-[var(--rosa)]/20 bg-gradient-to-r from-[var(--rosa-suave)]/80 via-white to-[var(--menta)]/50 p-6 sm:p-8 md:grid-cols-12">
-            <div className="text-center md:col-span-7 md:text-left">
+          <div className="relative overflow-hidden rounded-[28px] border border-[var(--rosa)]/20 bg-[var(--rosa-fondo)] p-6 sm:p-8 md:grid md:grid-cols-12 md:items-center md:gap-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 -left-6 h-40 w-40 rounded-full bg-[var(--menta)]/70 blur-xl"
+            />
+            <div className="relative z-10 text-center md:col-span-7 md:text-left">
               <h2
                 id="cta-banner-heading"
-                className="font-serif text-3xl font-bold text-[var(--tinta)] sm:text-4xl"
+                className="font-serif text-3xl font-bold text-[var(--teal-oscuro)] sm:text-4xl"
               >
-                Postres que hacen la vida más{" "}
-                <span className="font-script text-4xl text-[var(--rosa-texto)] sm:text-5xl">
-                  dulce
+                Postres que hacen
+                <span className="mt-1 block">
+                  la vida más{" "}
+                  <span className="font-script text-4xl text-[var(--rosa-texto)] sm:text-5xl">
+                    dulce
+                  </span>{" "}
+                  <Heart
+                    className="inline h-5 w-5 fill-[var(--rosa)] text-[var(--rosa-texto)] align-middle"
+                    aria-hidden="true"
+                  />
                 </span>
               </h2>
-              <p className="mt-2 text-sm font-semibold text-[var(--tinta)]/80">
-                Arma tu pedido desde el menú o escríbenos directamente para
-                coordinar tu entrega.
-              </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
                 <a
@@ -239,34 +261,48 @@ export function MenuExperience() {
                 >
                   <WhatsAppIcon className="h-5 w-5" />
                   Haz tu pedido por WhatsApp
+                  <span aria-hidden="true">›</span>
                 </a>
               </div>
             </div>
 
-            <div className="flex justify-center md:col-span-5">
-              <div className="relative h-48 w-48 sm:h-56 sm:w-56">
+            <div className="relative z-10 mt-6 flex justify-center md:col-span-5 md:mt-0">
+              <div className="relative h-52 w-52 sm:h-60 sm:w-60">
                 <Image
-                  src="/images/products/flanes.svg"
-                  alt="Flan artesanal de Sweet Grace"
+                  src={PROMO_FLAN_IMAGE.src}
+                  alt={PROMO_FLAN_IMAGE.alt}
                   fill
-                  sizes="(max-width: 640px) 192px, 224px"
-                  className="object-contain"
+                  sizes="(max-width: 640px) 208px, 240px"
+                  className="object-contain drop-shadow-lg"
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Trust strip: ONLY "Hecho con Amor" unless showTrustClaims is true */}
         <section
-          aria-label="Sello artesanal"
+          aria-label="Compromisos Sweet Grace"
           className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6"
         >
-          <div className="flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-[var(--rosa)]/20 bg-white/90 px-6 py-4 text-sm font-bold text-[var(--tinta)] shadow-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-[var(--rosa)]/20 bg-white/95 px-6 py-5 text-sm font-bold text-[var(--tinta)] shadow-sm">
             {BUSINESS.features.showTrustClaims && (
               <>
-                <span>Compra Segura</span>
-                <span>Entrega Rápida</span>
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck
+                    className="h-5 w-5 text-[var(--menta-fuerte)]"
+                    aria-hidden="true"
+                  />
+                  Compra Segura
+                </span>
+                <span className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2">
+                  <Truck
+                    className="h-5 w-5 text-[var(--rosa-texto)]"
+                    aria-hidden="true"
+                  />
+                  Entrega Rápida
+                </span>
+                <span className="hidden h-5 w-px bg-[var(--rosa)]/30 sm:block" aria-hidden="true" />
               </>
             )}
             <span className="inline-flex items-center gap-2">
