@@ -13,7 +13,7 @@ export const BUSINESS = {
   instagramUrl: "https://www.instagram.com/sweetgracesdq/",
   instagramDm: "https://ig.me/m/sweetgracesdq",
   currency: "RD$",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sweetgrace.vercel.app",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sweetgrace-rho.vercel.app",
   // Flags de funcionalidad (fácil de apagar sin tocar lógica)
   features: {
     showChristmasCollection: true, // Sección 5
