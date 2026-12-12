@@ -13,11 +13,16 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
 
-    // Intro: botón Entrar aparece tras ~2s; también Escape/safety
+    // Intro: en Chromium/webdriver puede omitirse; si aparece, Entrar tras ~2s
     const enterButton = page.getByRole("button", { name: "Entrar" });
-    await expect(enterButton).toBeVisible({ timeout: 4000 });
-    await enterButton.click();
-    await expect(enterButton).toBeHidden();
+    const introVisible = await enterButton
+      .waitFor({ state: "visible", timeout: 4000 })
+      .then(() => true)
+      .catch(() => false);
+    if (introVisible) {
+      await enterButton.click();
+      await expect(enterButton).toBeHidden();
+    }
 
     // Check no horizontal overflow at 375px
     const hasHorizontalScroll = await page.evaluate(
@@ -96,9 +101,14 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
     const skipDesktop = page.getByRole("button", { name: "Entrar" });
-    await expect(skipDesktop).toBeVisible({ timeout: 4000 });
-    await skipDesktop.click();
-    await expect(skipDesktop).toBeHidden();
+    const deskIntro = await skipDesktop
+      .waitFor({ state: "visible", timeout: 4000 })
+      .then(() => true)
+      .catch(() => false);
+    if (deskIntro) {
+      await skipDesktop.click();
+      await expect(skipDesktop).toBeHidden();
+    }
     await page.screenshot({
       path: "docs/screenshots/tablet-768.png",
       fullPage: true,

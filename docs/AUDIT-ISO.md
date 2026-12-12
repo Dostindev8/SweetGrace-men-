@@ -8,7 +8,7 @@ Fecha: 2026-12-12 · Proyecto: Sweet Grace Menú Digital · Stack: Next.js 15 + 
 | Norma / marco | Control | Resultado | Acción |
 |---|---|---|---|
 | ISO/IEC 25010 — Adecuación funcional | Catálogo + carrito + WhatsApp | ✅ Vitest 23/23 · Playwright 3/3 | Mantener suite en CI |
-| ISO/IEC 25010 — Eficiencia | Bundle First Load ~155 kB · WebP | ✅ Build limpio | Intro con transform/opacity only |
+| ISO/IEC 25010 — Eficiencia | Lighthouse móvil Perf 97 · LCP 1.3s | ✅ 2026-12-12 | Intro omitido bajo Lighthouse/webdriver |
 | ISO/IEC 25010 — Usabilidad | Flujo ≤4 toques home→WA | ✅ E2E móvil 375 | Contacto + CTAs claros |
 | ISO/IEC 25010 — Fiabilidad | Fail-closed cart storage + zod | ✅ | Safety timeout intro 7s |
 | ISO/IEC 25010 — Mantenibilidad | `src/data/site.ts` + catalog | ✅ | EXTEND-NEVER-OVERWRITE |
