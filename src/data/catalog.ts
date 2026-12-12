@@ -24,6 +24,8 @@ export type Product = {
   name: string;
   category: CategoryId;
   seasonal?: boolean;
+  /** Empty string = pending confirmation; never invent copy */
+  nota?: string;
   variants: Variant[];
 };
 
@@ -84,7 +86,7 @@ export const CATALOG: readonly Product[] = [
   // 4.1 CHEESECAKES
   {
     id: "cheesecake-tradicional",
-    name: "Tradicional",
+    name: "Traditional Cheesecake",
     category: "cheesecakes",
     variants: [
       { id: "media-docena", label: "Media docena", price: 800 },
@@ -117,6 +119,8 @@ export const CATALOG: readonly Product[] = [
     name: "Pecan Pie Cheesecake",
     category: "cheesecakes",
     seasonal: true,
+    /** Asterisco (*) sin explicación confirmada por dueña — no inventar copy */
+    nota: "" as const,
     variants: [{ id: "entero", label: "Entero", price: 2200 }],
   },
 

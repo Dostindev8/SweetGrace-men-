@@ -1,19 +1,24 @@
 import type { MetadataRoute } from "next";
-import { BUSINESS } from "@/config/business";
+import { SITE } from "@/data/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BUSINESS.name} — Menú Digital`,
-    short_name: BUSINESS.name,
-    description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
+    name: `${SITE.name} — Menú Digital`,
+    short_name: SITE.name,
+    description: `${SITE.tagline}. ${SITE.instagramBio}`,
     start_url: "/",
     display: "standalone",
-    background_color: "#FFFBFC",
-    theme_color: "#EE7893",
+    background_color: "#FEF6FB",
+    theme_color: "#EA769D",
     lang: "es-DO",
     icons: [
       {
-        src: "/brand/logo.png",
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
       },

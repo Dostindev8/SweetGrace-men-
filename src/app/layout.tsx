@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Dancing_Script, Nunito, Playfair_Display } from "next/font/google";
-import { BUSINESS } from "@/config/business";
+import { SITE } from "@/data/site";
 import "./globals.css";
 
 const dancingScript = Dancing_Script({
@@ -28,36 +28,41 @@ export const viewport: Viewport = {
   themeColor: "#EA769D",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BUSINESS.siteUrl),
-  title: `${BUSINESS.name} | ${BUSINESS.tagline}`,
-  description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
+  metadataBase: new URL(SITE.siteUrl),
+  title: `${SITE.name} | ${SITE.tagline}`,
+  description: `${SITE.tagline}. ${SITE.instagramBio}`,
   openGraph: {
-    title: `${BUSINESS.name} | ${BUSINESS.tagline}`,
-    description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
+    title: `${SITE.name} | ${SITE.tagline}`,
+    description: `${SITE.tagline}. ${SITE.instagramBio}`,
     type: "website",
     locale: "es_DO",
-    siteName: BUSINESS.name,
+    siteName: SITE.name,
     images: [
       {
-        url: "/brand/logo.png",
-        width: 1024,
-        height: 1024,
-        alt: `${BUSINESS.name} — ${BUSINESS.tagline}`,
+        url: SITE.brand.ogImage,
+        width: 1200,
+        height: 630,
+        alt: `${SITE.name} — ${SITE.tagline}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BUSINESS.name} | ${BUSINESS.tagline}`,
-    description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
-    images: ["/brand/logo.png"],
+    title: `${SITE.name} | ${SITE.tagline}`,
+    description: `${SITE.tagline}. ${SITE.instagramBio}`,
+    images: [SITE.brand.ogImage],
   },
   icons: {
-    icon: "/brand/logo.png",
-    apple: "/brand/logo.png",
+    icon: [
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon.ico" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
 
@@ -69,13 +74,14 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Bakery",
-    name: BUSINESS.name,
-    description: `${BUSINESS.tagline}. ${BUSINESS.instagramBio}`,
-    telephone: BUSINESS.whatsappDisplay,
-    sameAs: [BUSINESS.instagramUrl],
+    name: SITE.name,
+    description: `${SITE.tagline}. ${SITE.instagramBio}`,
+    telephone: SITE.whatsappDisplay,
+    email: SITE.email,
+    sameAs: [SITE.instagramUrl],
     founder: {
       "@type": "Person",
-      name: BUSINESS.owner,
+      name: SITE.owner,
     },
     priceRange: "RD$",
   };
@@ -85,6 +91,13 @@ export default function RootLayout({
       lang="es-DO"
       className={`${dancingScript.variable} ${playfairDisplay.variable} ${nunito.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(sessionStorage.getItem("sweetgrace-intro-seen-v2")==="1"){document.documentElement.classList.add("sg-intro-skip");}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[var(--crema)] text-[var(--tinta)] antialiased">
         <a
           href="#contenido-principal"
@@ -93,7 +106,10 @@ export default function RootLayout({
           Ir al contenido principal
         </a>
         {children}
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </body>
     </html>
   );

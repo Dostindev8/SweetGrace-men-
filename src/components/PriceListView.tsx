@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money";
 import { useCartStore } from "@/store/cart";
 
 type PriceListViewProps = {
-  selectedCategory: "all" | CategoryId;
+  selectedCategory: CategoryId;
   searchQuery: string;
 };
 
@@ -31,10 +31,7 @@ export function PriceListView({
   const showToast = useCartStore((s) => s.showToast);
 
   const normalizedQuery = normalizeText(searchQuery);
-  const visibleCategories =
-    selectedCategory === "all"
-      ? CATEGORIES
-      : CATEGORIES.filter((c) => c.id === selectedCategory);
+  const visibleCategories = CATEGORIES.filter((c) => c.id === selectedCategory);
 
   return (
     <div className="space-y-6">

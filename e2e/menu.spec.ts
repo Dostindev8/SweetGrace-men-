@@ -13,11 +13,11 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
 
-    // Intro visible and skippable from second 0
-    const skipButton = page.getByRole("button", { name: "Saltar" });
-    await expect(skipButton).toBeVisible();
-    await skipButton.click();
-    await expect(skipButton).toBeHidden();
+    // Intro: botón Entrar aparece tras ~2s; también Escape/safety
+    const enterButton = page.getByRole("button", { name: "Entrar" });
+    await expect(enterButton).toBeVisible({ timeout: 4000 });
+    await enterButton.click();
+    await expect(enterButton).toBeHidden();
 
     // Check no horizontal overflow at 375px
     const hasHorizontalScroll = await page.evaluate(
@@ -73,7 +73,7 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     );
     expect(openedUrls.length).toBe(1);
     const waUrl = openedUrls[0] ?? "";
-    expect(waUrl.startsWith("https://wa.me/18494737963?text=")).toBe(true);
+    expect(waUrl.startsWith("https://wa.me/18297557737?text=")).toBe(true);
 
     const decoded = decodeURIComponent(waUrl.split("?text=")[1] ?? "");
     expect(decoded).toContain("María López");
@@ -95,8 +95,8 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     // Capture tablet 768px
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
-    const skipDesktop = page.getByRole("button", { name: "Saltar" });
-    await expect(skipDesktop).toBeVisible();
+    const skipDesktop = page.getByRole("button", { name: "Entrar" });
+    await expect(skipDesktop).toBeVisible({ timeout: 4000 });
     await skipDesktop.click();
     await expect(skipDesktop).toBeHidden();
     await page.screenshot({
@@ -111,17 +111,17 @@ test.describe("Sweet Grace — Flujos E2E", () => {
       fullPage: true,
     });
 
-    // Filter Bizcochos (mandatory 6th category)
-    await page.getByRole("tab", { name: "Bizcochos" }).click();
-    const matildaCard = page.getByTestId("product-card-matilda-cake");
-    await expect(matildaCard).toBeVisible();
-    await matildaCard.getByRole("radio", { name: /Grande/i }).click();
-    await matildaCard.getByRole("button", { name: "Agregar" }).click();
+    // Filter Brownies (mockup-v2 tabs; Bizcochos sigue en catálogo vía lista)
+    await page.getByRole("tab", { name: "Brownies" }).click();
+    const browniesCard = page.getByTestId("product-card-brownies");
+    await expect(browniesCard).toBeVisible();
+    await browniesCard.getByRole("radio", { name: /Media docena/i }).click();
+    await browniesCard.getByRole("button", { name: "Agregar" }).click();
 
     await page.getByRole("button", { name: /Abrir carrito/i }).click();
     const drawer = page.getByTestId("cart-drawer");
     await expect(drawer).toBeVisible();
-    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$1,800");
+    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$600");
 
     // Keyboard Escape closes drawer
     await page.keyboard.press("Escape");
@@ -135,9 +135,12 @@ test.describe("Sweet Grace — Flujos E2E", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    const skip = page.getByRole("button", { name: "Saltar" });
-    if (await skip.isVisible()) {
+    const skip = page.getByRole("button", { name: "Entrar" });
+    try {
+      await skip.waitFor({ state: "visible", timeout: 4000 });
       await skip.click();
+    } catch {
+      // intro already skipped this session
     }
 
     const visited = new Set<string>();

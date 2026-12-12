@@ -135,6 +135,107 @@ body {
   }
 }
 
+/* ─── Intro overlay ─── */
+.sg-intro-overlay {
+  background: linear-gradient(180deg, #fdd2df 0%, #fef6fb 42%, #ffe8f0 100%);
+}
+
+.sg-intro-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.55) 0%, transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(175, 232, 206, 0.45) 0%, transparent 28%),
+    radial-gradient(circle at 70% 70%, rgba(234, 118, 157, 0.18) 0%, transparent 40%);
+}
+
+.sg-intro-corner-tl {
+  background: radial-gradient(circle at 0 0, rgba(234, 118, 157, 0.45) 0%, transparent 70%);
+  border-bottom-right-radius: 100%;
+}
+
+.sg-intro-corner-br {
+  background: radial-gradient(circle at 100% 100%, rgba(234, 118, 157, 0.4) 0%, transparent 70%);
+  border-top-left-radius: 100%;
+}
+
+.sg-intro-logo {
+  animation: sgIntroLogo 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sg-intro-track {
+  border: 1px solid rgba(234, 118, 157, 0.25);
+}
+
+.sg-intro-bar {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ea769d,
+    #ea769d 8px,
+    #eb5887 8px,
+    #eb5887 16px
+  );
+}
+
+.sg-float-heart {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 30% 30%, #ffb3c9, #ea769d 60%, #d94874);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  opacity: 0.55;
+  animation: sgFloatHeart 7s ease-in-out infinite;
+}
+
+.sg-float-heart::before,
+.sg-float-heart::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-radius: 50%;
+}
+.sg-float-heart::before {
+  top: -9px;
+  left: 0;
+}
+.sg-float-heart::after {
+  top: 0;
+  left: 9px;
+}
+
+.sg-float-heart-1 { top: 12%; left: 8%; animation-delay: 0s; }
+.sg-float-heart-2 { top: 22%; right: 12%; animation-delay: 1.2s; width: 14px; height: 14px; }
+.sg-float-heart-3 { top: 48%; left: 6%; animation-delay: 0.6s; width: 12px; height: 12px; }
+.sg-float-heart-4 { top: 38%; right: 8%; animation-delay: 2s; }
+.sg-float-heart-5 { top: 62%; left: 14%; animation-delay: 1.5s; width: 10px; height: 10px; }
+.sg-float-heart-6 { top: 18%; left: 42%; animation-delay: 2.4s; width: 12px; height: 12px; }
+.sg-float-heart-7 { top: 55%; right: 18%; animation-delay: 0.3s; width: 16px; height: 16px; }
+.sg-float-heart-8 { top: 70%; right: 40%; animation-delay: 1.8s; width: 11px; height: 11px; }
+
+@keyframes sgIntroLogo {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sgFloatHeart {
+  0%,
+  100% {
+    transform: rotate(-45deg) translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: rotate(-45deg) translateY(-18px);
+    opacity: 0.7;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -144,6 +245,10 @@ body {
   }
   .sg-card:hover {
     transform: none;
+  }
+  .sg-intro-logo,
+  .sg-float-heart {
+    animation: none !important;
   }
   *,
   *::before,

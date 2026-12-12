@@ -1,18 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BUSINESS } from "@/config/business";
+import { SITE } from "@/data/site";
 
 export default function NotFound() {
   return (
     <main className="sg-wave-bg flex min-h-screen flex-col items-center justify-center px-6 py-16 text-center">
       <div className="sg-card max-w-md p-8">
-        <div className="mx-auto mb-4 h-24 w-48 relative">
+        <div className="relative mx-auto mb-4 h-24 w-24">
           <Image
-            src="/brand/logo.png"
-            alt={BUSINESS.name}
+            src={SITE.brand.logoPng}
+            alt={SITE.name}
             fill
+            quality={95}
             className="object-contain"
-            sizes="192px"
+            sizes="96px"
           />
         </div>
         <h1 className="font-serif text-3xl font-bold text-[var(--tinta)]">
@@ -20,7 +21,7 @@ export default function NotFound() {
         </h1>
         <p className="mt-3 text-sm text-[var(--tinta)]/80">
           El enlace que buscas no existe o fue movido. Vuelve al menú oficial de{" "}
-          {BUSINESS.name}.
+          {SITE.name}.
         </p>
         <Link
           href="/"

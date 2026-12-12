@@ -26,6 +26,7 @@ import { CategoryTabs, type CategoryFilter } from "@/components/CategoryTabs";
 import { ProductCard } from "@/components/ProductCard";
 import { PriceListView } from "@/components/PriceListView";
 import { ChristmasCollection } from "@/components/ChristmasCollection";
+import { ContactSection } from "@/components/ContactSection";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
@@ -41,7 +42,7 @@ function normalizeText(value: string): string {
 
 export function MenuExperience() {
   const [selectedCategory, setSelectedCategory] =
-    useState<CategoryFilter>("all");
+    useState<CategoryFilter>("cheesecakes");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [searchQuery, setSearchQuery] = useState("");
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -76,23 +77,12 @@ export function MenuExperience() {
     const featuredSet = new Set<string>(FEATURED_PRODUCT_IDS);
 
     let products = CATALOG.filter((product) => {
-      if (
-        selectedCategory !== "all" &&
-        product.category !== selectedCategory
-      ) {
-        return false;
-      }
+      if (product.category !== selectedCategory) return false;
       if (!query) return true;
       return normalizeText(product.name).includes(query);
     });
 
-    // Vista "Todos" sin búsqueda = las 8 fotos reales del mockup (orden exacto)
-    if (selectedCategory === "all" && !query) {
-      products = FEATURED_PRODUCT_IDS.map((id) =>
-        CATALOG.find((p) => p.id === id)
-      ).filter((p): p is NonNullable<typeof p> => Boolean(p));
-    } else if (!query) {
-      // En categoría: productos con foto dedicada primero
+    if (!query) {
       products = [...products].sort((a, b) => {
         const aScore = featuredSet.has(a.id) ? 0 : 1;
         const bScore = featuredSet.has(b.id) ? 0 : 1;
@@ -212,12 +202,12 @@ export function MenuExperience() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedCategory("all");
+                      setSelectedCategory("cheesecakes");
                       setSearchQuery("");
                     }}
                     className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--rosa-cta)] px-5 py-2 text-sm font-bold text-white"
                   >
-                    Ver todos los postres
+                    Ver Cheesecakes
                   </button>
                 </div>
               ) : (
@@ -243,7 +233,6 @@ export function MenuExperience() {
           </div>
         </section>
 
-        {/* Christmas Collection (Section 5) */}
         <ChristmasCollection />
 
         {/* Banner CTA WhatsApp (Pedidos) */}
@@ -302,6 +291,8 @@ export function MenuExperience() {
             </div>
           </div>
         </section>
+
+        <ContactSection />
 
         {BUSINESS.features.showTrustClaims && (
           <section

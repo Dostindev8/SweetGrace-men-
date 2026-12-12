@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/data/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: "https://sweetgrace-rho.vercel.app/",
-      lastModified: new Date("2026-12-11"),
+      url: `${SITE.siteUrl.replace(/\/$/, "")}/`,
+      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
