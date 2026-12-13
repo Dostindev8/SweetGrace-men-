@@ -165,4 +165,30 @@ test.describe("Sweet Grace — Flujos E2E", () => {
 
     expect(visited.size).toBeGreaterThan(5);
   });
+
+  test("Footer: logo abre modal de bienvenida y cierra con Esc", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /bienvenida de Sweet Grace/i }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("¡Bienvenido a Sweet Grace!");
+    await expect(dialog).toContainText("Estamos a tu orden");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("Sin scroll horizontal en breakpoints de producción", async ({ page }) => {
+    const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440];
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(overflow, `overflow at ${width}px`).toBe(false);
+    }
+  });
 });
