@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  --font-nunito: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-playfair: "Playfair Display Variable", Georgia, serif;
+  --font-dancing: "Dancing Script Variable", cursive;
   --rosa: #EA769D;
   --rosa-fuerte: #EB5887;
   --rosa-cta: #E45A86;

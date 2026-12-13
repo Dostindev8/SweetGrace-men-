@@ -1,28 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Dancing_Script, Nunito, Playfair_Display } from "next/font/google";
+import "@fontsource-variable/dancing-script/wght.css";
+import "@fontsource-variable/nunito/wght.css";
+import "@fontsource-variable/playfair-display/wght.css";
 import { SITE } from "@/data/site";
 import "./globals.css";
-
-const dancingScript = Dancing_Script({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-dancing",
-  display: "swap",
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-nunito",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   themeColor: "#EA769D",
@@ -87,14 +68,11 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="es-DO"
-      className={`${dancingScript.variable} ${playfairDisplay.variable} ${nunito.variable}`}
-    >
+    <html lang="es-DO">
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(sessionStorage.getItem("sweetgrace-intro-seen-v2")==="1"){document.documentElement.classList.add("sg-intro-skip");}}catch(e){}})();`,
+            __html: `(function(){try{if(sessionStorage.getItem("sweetgrace-intro-seen-v3")==="1"){document.documentElement.classList.add("sg-intro-skip");}}catch(e){}})();`,
           }}
         />
       </head>
