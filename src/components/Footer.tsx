@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import {
   ChefHat,
@@ -7,10 +10,14 @@ import {
   Phone,
   ShoppingBasket,
 } from "lucide-react";
-import { SITE } from "@/data/site";
+import { SITE, SOCIAL_LINKS } from "@/data/site";
 import { HERO_IMAGE } from "@/data/product-images";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
+import {
+  WelcomeModal,
+  openWelcomeFallback,
+} from "@/components/WelcomeModal";
 
 const QUICK_LINKS = [
   { href: "#inicio", label: "Inicio", Icon: Home },
@@ -20,6 +27,16 @@ const QUICK_LINKS = [
 ] as const;
 
 export function Footer() {
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+
+  const openWelcome = () => {
+    try {
+      setWelcomeOpen(true);
+    } catch {
+      openWelcomeFallback();
+    }
+  };
+
   return (
     <footer id="pie" className="mt-8 overflow-hidden">
       <div className="relative bg-gradient-to-br from-[#FFE4EE] via-[#FFF7FA] to-[#E8F8F2]">
@@ -33,27 +50,30 @@ export function Footer() {
         />
 
         <div className="relative mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-12 md:items-start">
-          {/* Brand */}
           <div className="flex flex-col items-center gap-3 text-center md:col-span-3 md:items-start md:text-left">
-            <div className="relative h-24 w-24 sm:h-28 sm:w-28">
-              <Image
-                src={SITE.brand.logoPng}
-                alt={`${SITE.name} logo`}
-                fill
-                quality={95}
-                sizes="112px"
-                className="object-contain drop-shadow-[0_4px_10px_rgba(234,118,157,0.25)]"
-              />
-            </div>
-            <p className="text-sm font-bold text-[var(--tinta)]">
-              {SITE.name} • Postres que endulzan momentos ♡
-            </p>
+            <button
+              type="button"
+              onClick={openWelcome}
+              aria-label="Abrir mensaje de bienvenida de Sweet Grace"
+              className="inline-flex cursor-pointer items-center justify-center rounded-full border-[3px] border-[var(--rosa)] bg-white p-1 shadow-[0_8px_20px_rgba(234,118,157,0.28)] transition hover:scale-[1.03] hover:shadow-[0_10px_24px_rgba(234,118,157,0.36)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rosa-fuerte)]"
+            >
+              <span className="relative block h-[72px] w-[72px] md:h-24 md:w-24">
+                <Image
+                  src={SITE.intro.emblemSrc}
+                  alt="Logo de Sweet Grace, postres hechos para endulzar momentos"
+                  fill
+                  quality={95}
+                  sizes="(max-width: 768px) 72px, 96px"
+                  className="object-contain"
+                />
+              </span>
+            </button>
+            <p className="text-sm font-bold text-[var(--tinta)]">{SITE.name}</p>
             <p className="text-xs font-semibold tracking-wide text-[var(--tinta)]/65 uppercase">
               {SITE.tagline}
             </p>
           </div>
 
-          {/* Navigation */}
           <div className="md:col-span-3">
             <p className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--rosa-cta)] px-4 py-2 text-xs font-extrabold tracking-wider text-white uppercase md:mx-0">
               <ChefHat className="h-4 w-4" aria-hidden="true" />
@@ -77,7 +97,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div className="md:col-span-3" id="contacto-footer">
             <p className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--rosa-cta)] px-4 py-2 text-xs font-extrabold tracking-wider text-white uppercase md:mx-0">
               <WhatsAppIcon className="h-4 w-4" />
@@ -108,47 +127,20 @@ export function Footer() {
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-2 md:justify-start">
-              <a
-                href={SITE.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Instagram @${SITE.instagramHandle}`}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)]"
-              >
-                <InstagramIcon className="h-5 w-5" />
-              </a>
-              <span
-                aria-disabled="true"
-                title="Enlace de Facebook pendiente de confirmación"
-                className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-[var(--rosa)]/35 text-white opacity-55"
-              >
-                <span className="sr-only">Facebook (próximamente)</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5 fill-current"
-                  aria-hidden="true"
+              {SOCIAL_LINKS.instagram ? (
+                <a
+                  href={SOCIAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram @${SITE.instagramHandle}`}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)]"
                 >
-                  <path d="M14 8h2.5V5.5H14c-1.9 0-3.5 1.6-3.5 3.5v2H8.5V14H10.5v6h3v-6H16l.5-3h-3V9c0-.6.4-1 1-1Z" />
-                </svg>
-              </span>
-              <span
-                aria-disabled="true"
-                title="Enlace de TikTok pendiente de confirmación"
-                className="inline-flex h-11 w-11 cursor-not-allowed items-center justify-center rounded-full bg-[var(--rosa)]/35 text-white opacity-55"
-              >
-                <span className="sr-only">TikTok (próximamente)</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5 fill-current"
-                  aria-hidden="true"
-                >
-                  <path d="M16.5 4c.5 1.8 1.8 3.2 3.5 3.7v2.4c-1.2-.1-2.3-.5-3.3-1.1v5.5c0 3.1-2.5 5.6-5.6 5.6S5.5 17.6 5.5 14.5 8 8.9 11.1 8.9c.3 0 .6 0 .9.1v2.5c-.3-.1-.6-.1-.9-.1-1.7 0-3.1 1.4-3.1 3.1s1.4 3.1 3.1 3.1 3.1-1.4 3.1-3.1V4h2.3Z" />
-                </svg>
-              </span>
+                  <InstagramIcon className="h-5 w-5" />
+                </a>
+              ) : null}
             </div>
           </div>
 
-          {/* Showcase — desktop */}
           <div className="hidden justify-center lg:col-span-3 lg:flex">
             <div className="relative h-44 w-44 xl:h-52 xl:w-52">
               <Image
@@ -191,6 +183,8 @@ export function Footer() {
           </p>
         </div>
       </div>
+
+      <WelcomeModal open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />
     </footer>
   );
 }
