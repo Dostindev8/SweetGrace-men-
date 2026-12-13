@@ -10,7 +10,7 @@ import {
   Phone,
   ShoppingBasket,
 } from "lucide-react";
-import { SITE, SOCIAL_LINKS } from "@/data/site";
+import { SITE } from "@/data/site";
 import { HERO_IMAGE } from "@/data/product-images";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
@@ -127,17 +127,15 @@ export function Footer() {
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-2 md:justify-start">
-              {SOCIAL_LINKS.instagram ? (
-                <a
-                  href={SOCIAL_LINKS.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Instagram @${SITE.instagramHandle}`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)]"
-                >
-                  <InstagramIcon className="h-5 w-5" />
-                </a>
-              ) : null}
+              <a
+                href={SITE.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram @${SITE.instagramHandle}`}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)]"
+              >
+                <InstagramIcon className="h-5 w-5" />
+              </a>
             </div>
           </div>
 

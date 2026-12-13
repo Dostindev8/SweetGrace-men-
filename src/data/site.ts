@@ -27,9 +27,6 @@ export const SITE = {
   /** Verified Instagram — only real social URL we have */
   instagramUrl: "https://www.instagram.com/sweetgracesdq/",
   instagramDm: "https://ig.me/m/sweetgracesdq",
-  /** Unknown real URLs — keep disabled in UI; do not invent */
-  facebookUrl: null as string | null,
-  tiktokUrl: null as string | null,
   logicCodeSpot: {
     name: "Logic Code Spot",
     url: "https://www.logicodespot.com/",
@@ -53,15 +50,7 @@ export const SITE = {
     showChristmasCollection: false,
     /** Mockup aprobado: franja Compra Segura / Entrega Rápida / Hecho con Amor */
     showTrustClaims: true,
-    showUnverifiedSocial: false,
   },
 } as const;
 
 export type SiteConfig = typeof SITE;
-
-/** Centralized socials. null = hide in production (never invent URLs). */
-export const SOCIAL_LINKS = {
-  instagram: SITE.instagramUrl as string | null,
-  facebook: SITE.facebookUrl,
-  tiktok: SITE.tiktokUrl,
-} as const;
