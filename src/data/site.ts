@@ -44,6 +44,10 @@ export const SITE = {
     ogImage: "/images/brand/og-sweet-grace.jpg",
   },
   intro: {
+    kitchenSrc: "/images/intro/intro-kitchen.webp",
+    kitchenFallback: "/images/intro/intro-kitchen.jpg",
+    emblemSrc: "/images/intro/intro-emblem.webp",
+    emblemFallback: "/images/intro/intro-emblem.png",
     imageSrc: "/images/intro/intro-cheesecake-fresa.webp",
     imageFallback: "/images/intro/intro-cheesecake-fresa.jpg",
   },

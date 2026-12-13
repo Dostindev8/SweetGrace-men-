@@ -70,7 +70,7 @@ export function MenuExperience() {
   useEffect(() => {
     let skipped = false;
     try {
-      skipped = window.sessionStorage.getItem("sweetgrace-intro-seen-v2") === "1";
+      skipped = window.sessionStorage.getItem("sweetgrace-intro-seen-v3") === "1";
     } catch {
       skipped = false;
     }

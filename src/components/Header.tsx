@@ -32,15 +32,15 @@ export function Header({ cartTriggerRef }: HeaderProps) {
         <a
           href="#inicio"
           aria-label={`${SITE.name} — Inicio`}
-          className="relative h-14 w-14 shrink-0 sm:h-16 sm:w-16"
+          className="relative h-14 w-14 shrink-0 sm:h-[4.25rem] sm:w-[4.25rem]"
         >
           <Image
-            src={SITE.brand.logoPng}
+            src={SITE.intro.emblemSrc}
             alt={`${SITE.name} — ${SITE.tagline}`}
             fill
             priority
             quality={95}
-            sizes="(max-width: 640px) 56px, 64px"
+            sizes="(max-width: 640px) 56px, 68px"
             className="object-contain drop-shadow-[0_4px_12px_rgba(234,118,157,0.25)]"
           />
         </a>
