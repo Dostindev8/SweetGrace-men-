@@ -68,8 +68,11 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="es-DO">
+    <html lang="es-DO" suppressHydrationWarning>
       <head>
+        <noscript>
+          <style>{`.sg-intro-overlay{display:none!important}body{overflow:auto!important}`}</style>
+        </noscript>
         <link
           rel="preload"
           as="image"
