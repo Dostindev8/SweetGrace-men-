@@ -21,6 +21,8 @@
   --whatsapp: #25D366;
   --whatsapp-cta: #12A150;
   --tarjeta-radio: 22px;
+  --intro-duration: 6500ms;
+  --intro-exit: 600ms;
 }
 
 @theme inline {
@@ -143,6 +145,18 @@ body {
   background: #fdd2df;
 }
 
+.sg-intro-exit {
+  opacity: 0;
+  transform: scale(1.015);
+  transition:
+    opacity var(--intro-exit, 600ms) ease-out,
+    transform var(--intro-exit, 600ms) ease-out;
+}
+
+.sg-welcome-modal {
+  animation: sgFadeScale 0.35s ease-out both;
+}
+
 .sg-intro-veil {
   background: linear-gradient(
     180deg,
@@ -259,7 +273,8 @@ body {
     transform: none;
   }
   .sg-intro-logo,
-  .sg-float-heart {
+  .sg-float-heart,
+  .sg-welcome-modal {
     animation: none !important;
   }
   *,

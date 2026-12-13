@@ -48,8 +48,6 @@ export const SITE = {
     kitchenFallback: "/images/intro/intro-kitchen.jpg",
     emblemSrc: "/images/intro/intro-emblem.webp",
     emblemFallback: "/images/intro/intro-emblem.png",
-    imageSrc: "/images/intro/intro-cheesecake-fresa.webp",
-    imageFallback: "/images/intro/intro-cheesecake-fresa.jpg",
   },
   features: {
     showChristmasCollection: false,
@@ -60,3 +58,10 @@ export const SITE = {
 } as const;
 
 export type SiteConfig = typeof SITE;
+
+/** Centralized socials. null = hide in production (never invent URLs). */
+export const SOCIAL_LINKS = {
+  instagram: SITE.instagramUrl as string | null,
+  facebook: SITE.facebookUrl,
+  tiktok: SITE.tiktokUrl,
+} as const;

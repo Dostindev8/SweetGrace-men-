@@ -70,6 +70,16 @@ export default function RootLayout({
   return (
     <html lang="es-DO">
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/images/intro/intro-kitchen.webp"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/images/intro/intro-emblem.webp"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{if(sessionStorage.getItem("sweetgrace-intro-seen-v3")==="1"){document.documentElement.classList.add("sg-intro-skip");}}catch(e){}})();`,
