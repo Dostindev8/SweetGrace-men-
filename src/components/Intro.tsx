@@ -1,14 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { SITE } from "@/data/site";
 
-const INTRO_SESSION_KEY = "sweetgrace-intro-seen-v3";
 /** Single source of truth — keep in sync with CSS --intro-duration */
 export const INTRO_DURATION_MS = 6500;
 const INTRO_EXIT_MS = 600;
-const SKIP_APPEAR_MS = 2000;
 
 function easeOutCubic(t: number): number {
   const x = Math.min(1, Math.max(0, t));
@@ -30,10 +27,15 @@ function loadImage(src: string): Promise<void> {
   });
 }
 
+function unlockPage() {
+  document.documentElement.classList.remove("sg-intro-lock");
+  document.documentElement.classList.add("sg-intro-skip");
+  document.body.style.overflow = "";
+}
+
 export function Intro() {
   const [phase, setPhase] = useState<"boot" | "show" | "exit" | "gone">("boot");
   const [progress, setProgress] = useState(0);
-  const [showSkip, setShowSkip] = useState(false);
   const startedAt = useRef(0);
   const finishedRef = useRef(false);
 
@@ -41,12 +43,7 @@ export function Intro() {
     if (finishedRef.current) return;
     finishedRef.current = true;
     try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-    } catch {
-      // ignore
-    }
-    try {
-      document.documentElement.classList.add("sg-intro-skip");
+      window.sessionStorage.setItem(SITE.intro.sessionKey, "1");
     } catch {
       // ignore
     }
@@ -55,7 +52,7 @@ export function Intro() {
       setPhase("exit");
       window.setTimeout(() => {
         setPhase("gone");
-        document.body.style.overflow = "";
+        unlockPage();
         const main = document.getElementById("contenido-principal");
         if (main instanceof HTMLElement) {
           main.removeAttribute("inert");
@@ -70,17 +67,19 @@ export function Intro() {
   useEffect(() => {
     let seen = false;
     try {
-      seen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+      seen = window.sessionStorage.getItem(SITE.intro.sessionKey) === "1";
     } catch {
       seen = false;
     }
 
     if (seen) {
+      unlockPage();
       setPhase("gone");
       window.dispatchEvent(new CustomEvent("sg-intro-done"));
       return;
     }
 
+    document.documentElement.classList.add("sg-intro-lock");
     setPhase("show");
     document.body.style.overflow = "hidden";
     const main = document.getElementById("contenido-principal");
@@ -90,7 +89,6 @@ export function Intro() {
     }
 
     startedAt.current = performance.now();
-    const skipTimer = window.setTimeout(() => setShowSkip(true), SKIP_APPEAR_MS);
     const safetyTimer = window.setTimeout(() => finish(), INTRO_DURATION_MS + 400);
 
     let raf = 0;
@@ -114,10 +112,8 @@ export function Intro() {
     });
 
     return () => {
-      window.clearTimeout(skipTimer);
       window.clearTimeout(safetyTimer);
       window.cancelAnimationFrame(raf);
-      document.body.style.overflow = "";
     };
   }, [finish]);
 
@@ -141,16 +137,6 @@ export function Intro() {
         } as React.CSSProperties
       }
     >
-      <Image
-        src={SITE.intro.kitchenSrc}
-        alt=""
-        fill
-        priority
-        quality={80}
-        sizes="100vw"
-        className="object-cover object-center"
-        aria-hidden="true"
-      />
       <div aria-hidden="true" className="sg-intro-veil pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
@@ -169,15 +155,13 @@ export function Intro() {
         ))}
       </div>
 
-      {showSkip && (
-        <button
-          type="button"
-          onClick={finish}
-          className="absolute top-4 right-4 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/60 bg-white/85 px-4 py-2 text-sm font-bold text-[var(--rosa-texto)] shadow-sm backdrop-blur-sm transition hover:bg-white"
-        >
-          Entrar
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={finish}
+        className="absolute top-4 right-4 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/60 bg-white/85 px-4 py-2 text-sm font-bold text-[var(--rosa-texto)] shadow-sm backdrop-blur-sm transition hover:bg-white"
+      >
+        Entrar
+      </button>
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center overflow-visible text-center md:max-w-lg">
         <div
@@ -187,14 +171,15 @@ export function Intro() {
             height: "min(clamp(150px, 42vw, 260px), 34svh)",
           }}
         >
-          <Image
+          {/* Native img so the emblem is in the first HTML paint (no next/image delay). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={SITE.intro.emblemSrc}
             alt={`${SITE.name} — ${SITE.tagline}`}
-            fill
-            priority
-            quality={95}
-            sizes="(max-width: 640px) 42vw, 260px"
-            className="object-contain drop-shadow-[0_10px_28px_rgba(234,118,157,0.38)]"
+            width={260}
+            height={260}
+            decoding="async"
+            className="h-full w-full object-contain drop-shadow-[0_10px_28px_rgba(234,118,157,0.38)]"
           />
         </div>
 

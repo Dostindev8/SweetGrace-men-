@@ -142,7 +142,10 @@ body {
 
 /* ─── Intro overlay ─── */
 .sg-intro-overlay {
-  background: #fdd2df;
+  background-color: #fdd2df;
+  background-image: url("/images/intro/intro-kitchen.webp");
+  background-size: cover;
+  background-position: center;
 }
 
 .sg-intro-exit {
@@ -293,6 +296,17 @@ body {
 
 html.sg-intro-skip .sg-intro-overlay {
   display: none;
+}
+
+html.sg-intro-lock,
+html.sg-intro-lock body {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+html.sg-intro-lock .sg-wave-bg > :not(.sg-intro-overlay) {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 html:not(.sg-intro-skip) body:has(.sg-intro-overlay) {

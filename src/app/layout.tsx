@@ -85,7 +85,7 @@ export default function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(sessionStorage.getItem("sweetgrace-intro-seen-v3")==="1"){document.documentElement.classList.add("sg-intro-skip");}}catch(e){}})();`,
+            __html: `(function(){try{var k=${JSON.stringify(SITE.intro.sessionKey)};if(sessionStorage.getItem(k)==="1"){document.documentElement.classList.add("sg-intro-skip");}else{document.documentElement.classList.add("sg-intro-lock");}}catch(e){document.documentElement.classList.add("sg-intro-lock");}})();`,
           }}
         />
       </head>

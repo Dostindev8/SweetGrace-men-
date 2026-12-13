@@ -11,6 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import { BUSINESS } from "@/config/business";
+import { SITE } from "@/data/site";
 import { CATALOG } from "@/data/catalog";
 import {
   FEATURED_PRODUCT_IDS,
@@ -71,7 +72,7 @@ export function MenuExperience() {
     let skipped = false;
     try {
       skipped =
-        window.sessionStorage.getItem("sweetgrace-intro-seen-v3") === "1" ||
+        window.sessionStorage.getItem(SITE.intro.sessionKey) === "1" ||
         document.documentElement.classList.contains("sg-intro-skip");
     } catch {
       skipped = false;
