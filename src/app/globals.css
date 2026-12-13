@@ -142,7 +142,10 @@ body {
 
 /* ─── Intro overlay ─── */
 .sg-intro-overlay {
-  background: #fdd2df;
+  background-color: #fdd2df;
+  background-image: url("/images/intro/intro-kitchen.webp");
+  background-size: cover;
+  background-position: center;
 }
 
 .sg-intro-exit {
@@ -283,5 +286,40 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .sg-intro-overlay[data-phase="boot"] {
+    animation: sgIntroFailsafe 0s 12s forwards !important;
+    animation-duration: 0s !important;
+    animation-delay: 12s !important;
+  }
+}
+
+html.sg-intro-skip .sg-intro-overlay {
+  display: none;
+}
+
+html.sg-intro-lock,
+html.sg-intro-lock body {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+html.sg-intro-lock .sg-wave-bg > :not(.sg-intro-overlay) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html:not(.sg-intro-skip) body:has(.sg-intro-overlay) {
+  overflow: hidden;
+}
+
+.sg-intro-overlay[data-phase="boot"] {
+  animation: sgIntroFailsafe 0s 12s forwards;
+}
+
+@keyframes sgIntroFailsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
   }
 }

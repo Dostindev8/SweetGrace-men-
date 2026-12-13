@@ -45,6 +45,7 @@ export const SITE = {
     kitchenFallback: "/images/intro/intro-kitchen.jpg",
     emblemSrc: "/images/intro/intro-emblem.webp",
     emblemFallback: "/images/intro/intro-emblem.png",
+    sessionKey: "sweetgrace-intro-seen-v4",
   },
   features: {
     showChristmasCollection: false,

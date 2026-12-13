@@ -1,26 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { SITE } from "@/data/site";
 
-const INTRO_SESSION_KEY = "sweetgrace-intro-seen-v3";
 /** Single source of truth — keep in sync with CSS --intro-duration */
 export const INTRO_DURATION_MS = 6500;
 const INTRO_EXIT_MS = 600;
-const SKIP_APPEAR_MS = 2000;
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function isPerfAutomation(): boolean {
-  if (typeof window === "undefined" || typeof navigator === "undefined")
-    return false;
-  if (navigator.webdriver) return true;
-  return /Chrome-Lighthouse|PageSpeed|GTmetrix/i.test(navigator.userAgent);
-}
 
 function easeOutCubic(t: number): number {
   const x = Math.min(1, Math.max(0, t));
@@ -42,10 +27,15 @@ function loadImage(src: string): Promise<void> {
   });
 }
 
+function unlockPage() {
+  document.documentElement.classList.remove("sg-intro-lock");
+  document.documentElement.classList.add("sg-intro-skip");
+  document.body.style.overflow = "";
+}
+
 export function Intro() {
   const [phase, setPhase] = useState<"boot" | "show" | "exit" | "gone">("boot");
   const [progress, setProgress] = useState(0);
-  const [showSkip, setShowSkip] = useState(false);
   const startedAt = useRef(0);
   const finishedRef = useRef(false);
 
@@ -53,7 +43,7 @@ export function Intro() {
     if (finishedRef.current) return;
     finishedRef.current = true;
     try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+      window.sessionStorage.setItem(SITE.intro.sessionKey, "1");
     } catch {
       // ignore
     }
@@ -62,12 +52,12 @@ export function Intro() {
       setPhase("exit");
       window.setTimeout(() => {
         setPhase("gone");
-        document.body.style.overflow = "";
+        unlockPage();
         const main = document.getElementById("contenido-principal");
         if (main instanceof HTMLElement) {
           main.removeAttribute("inert");
           main.removeAttribute("aria-hidden");
-          main.focus?.();
+          main.focus();
         }
         window.dispatchEvent(new CustomEvent("sg-intro-done"));
       }, INTRO_EXIT_MS);
@@ -77,17 +67,19 @@ export function Intro() {
   useEffect(() => {
     let seen = false;
     try {
-      seen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+      seen = window.sessionStorage.getItem(SITE.intro.sessionKey) === "1";
     } catch {
       seen = false;
     }
 
-    if (seen || isPerfAutomation()) {
+    if (seen) {
+      unlockPage();
       setPhase("gone");
       window.dispatchEvent(new CustomEvent("sg-intro-done"));
       return;
     }
 
+    document.documentElement.classList.add("sg-intro-lock");
     setPhase("show");
     document.body.style.overflow = "hidden";
     const main = document.getElementById("contenido-principal");
@@ -97,7 +89,6 @@ export function Intro() {
     }
 
     startedAt.current = performance.now();
-    const skipTimer = window.setTimeout(() => setShowSkip(true), SKIP_APPEAR_MS);
     const safetyTimer = window.setTimeout(() => finish(), INTRO_DURATION_MS + 400);
 
     let raf = 0;
@@ -121,24 +112,22 @@ export function Intro() {
     });
 
     return () => {
-      window.clearTimeout(skipTimer);
       window.clearTimeout(safetyTimer);
       window.cancelAnimationFrame(raf);
-      document.body.style.overflow = "";
     };
   }, [finish]);
 
-  if (phase === "boot" || phase === "gone") return null;
+  if (phase === "gone") return null;
 
   const pct = Math.round(Math.min(100, progress * 100));
-  const reduced = prefersReducedMotion();
 
   return (
     <div
       role="dialog"
+      data-phase={phase}
       aria-modal="true"
       aria-label={`Bienvenida a ${SITE.name}`}
-      className={`sg-intro-overlay fixed inset-0 z-[90] flex h-[100dvh] min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
+      className={`sg-intro-overlay fixed inset-0 z-[90] flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
         phase === "exit" ? "pointer-events-none sg-intro-exit" : "opacity-100"
       }`}
       style={
@@ -148,16 +137,6 @@ export function Intro() {
         } as React.CSSProperties
       }
     >
-      <Image
-        src={SITE.intro.kitchenSrc}
-        alt=""
-        fill
-        priority
-        quality={80}
-        sizes="100vw"
-        className="object-cover object-center"
-        aria-hidden="true"
-      />
       <div aria-hidden="true" className="sg-intro-veil pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
@@ -167,50 +146,47 @@ export function Intro() {
         aria-hidden="true"
         className="sg-intro-corner-br absolute right-0 bottom-0 h-56 w-56 sm:h-72 sm:w-72"
       />
-      {!reduced && (
-        <div
-          aria-hidden="true"
-          className="sg-intro-hearts pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className={`sg-float-heart sg-float-heart-${i + 1}`} />
-          ))}
-        </div>
-      )}
+      <div
+        aria-hidden="true"
+        className="sg-intro-hearts pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+      >
+        {Array.from({ length: 8 }).map((_, i) => (
+          <span key={i} className={`sg-float-heart sg-float-heart-${i + 1}`} />
+        ))}
+      </div>
 
-      {showSkip && (
-        <button
-          type="button"
-          onClick={finish}
-          className="absolute top-4 right-4 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/60 bg-white/85 px-4 py-2 text-sm font-bold text-[var(--rosa-texto)] shadow-sm backdrop-blur-sm transition hover:bg-white"
-        >
-          Entrar
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={finish}
+        className="absolute top-4 right-4 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/60 bg-white/85 px-4 py-2 text-sm font-bold text-[var(--rosa-texto)] shadow-sm backdrop-blur-sm transition hover:bg-white"
+      >
+        Entrar
+      </button>
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center overflow-visible text-center md:max-w-lg">
         <div
-          className="sg-intro-logo relative mb-3 overflow-visible"
+          className="sg-intro-logo relative mb-2 overflow-visible sm:mb-3"
           style={{
-            width: "clamp(150px, 42vw, 260px)",
-            height: "clamp(150px, 42vw, 260px)",
+            width: "min(clamp(150px, 42vw, 260px), 34svh)",
+            height: "min(clamp(150px, 42vw, 260px), 34svh)",
           }}
         >
-          <Image
+          {/* Native img so the emblem is in the first HTML paint (no next/image delay). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={SITE.intro.emblemSrc}
             alt={`${SITE.name} — ${SITE.tagline}`}
-            fill
-            priority
-            quality={95}
-            sizes="(max-width: 640px) 42vw, 260px"
-            className="object-contain drop-shadow-[0_10px_28px_rgba(234,118,157,0.38)]"
+            width={260}
+            height={260}
+            decoding="async"
+            className="h-full w-full object-contain drop-shadow-[0_10px_28px_rgba(234,118,157,0.38)]"
           />
         </div>
 
-        <h1 className="font-script overflow-visible px-2 text-[clamp(2rem,8vw,3.35rem)] leading-[1.28] font-bold text-[var(--teal-oscuro)]">
+        <h1 className="font-script overflow-visible px-2 text-[clamp(1.65rem,6.5svh,3.35rem)] leading-[1.28] font-bold text-[var(--teal-oscuro)]">
           Endulza tus momentos
         </h1>
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 overflow-visible text-[0.95rem] leading-relaxed font-bold text-[var(--tinta)] sm:text-base">
+        <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 overflow-visible text-[0.9rem] leading-relaxed font-bold text-[var(--tinta)] sm:mt-2 sm:text-base">
           <span>{SITE.tagline}</span>
           <svg
             viewBox="0 0 24 24"
@@ -221,7 +197,7 @@ export function Intro() {
           </svg>
         </p>
 
-        <div className="mt-5 w-full max-w-[17.5rem] sm:mt-6 sm:max-w-xs">
+        <div className="mt-3 w-full max-w-[17.5rem] sm:mt-6 sm:max-w-xs">
           <div className="mb-2 flex items-center gap-2" aria-hidden="true">
             <span className="h-px flex-1 bg-[var(--rosa)]/45" />
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-[var(--rosa-fuerte)]">
