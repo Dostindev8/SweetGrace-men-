@@ -42,7 +42,7 @@ function normalizeText(value: string): string {
 
 export function MenuExperience() {
   const [selectedCategory, setSelectedCategory] =
-    useState<CategoryFilter>("cheesecakes");
+    useState<CategoryFilter>("todos");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [searchQuery, setSearchQuery] = useState("");
   const [menuReady, setMenuReady] = useState(false);
@@ -97,14 +97,25 @@ export function MenuExperience() {
   const filteredProducts = useMemo(() => {
     const query = normalizeText(searchQuery);
     const featuredSet = new Set<string>(FEATURED_PRODUCT_IDS);
+    const featuredOrder = new Map<string, number>(
+      FEATURED_PRODUCT_IDS.map((id, index) => [id, index])
+    );
 
-    let products = CATALOG.filter((product) => {
-      if (product.category !== selectedCategory) return false;
-      if (!query) return true;
-      return normalizeText(product.name).includes(query);
-    });
+    let products =
+      selectedCategory === "todos"
+        ? CATALOG.filter((product) => featuredSet.has(product.id))
+        : CATALOG.filter((product) => product.category === selectedCategory);
 
-    if (!query) {
+    if (query) {
+      products = products.filter((product) =>
+        normalizeText(product.name).includes(query)
+      );
+    } else if (selectedCategory === "todos") {
+      products = [...products].sort(
+        (a, b) =>
+          (featuredOrder.get(a.id) ?? 99) - (featuredOrder.get(b.id) ?? 99)
+      );
+    } else {
       products = [...products].sort((a, b) => {
         const aScore = featuredSet.has(a.id) ? 0 : 1;
         const bScore = featuredSet.has(b.id) ? 0 : 1;
@@ -236,12 +247,12 @@ export function MenuExperience() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedCategory("cheesecakes");
+                      setSelectedCategory("todos");
                       setSearchQuery("");
                     }}
                     className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--rosa-cta)] px-5 py-2 text-sm font-bold text-white"
                   >
-                    Ver Cheesecakes
+                    Ver destacados
                   </button>
                 </div>
               ) : (
@@ -260,8 +271,11 @@ export function MenuExperience() {
               )
             ) : (
               <PriceListView
-                selectedCategory={selectedCategory}
+                selectedCategory={
+                  selectedCategory === "todos" ? "cheesecakes" : selectedCategory
+                }
                 searchQuery={searchQuery}
+                showAll={selectedCategory === "todos"}
               />
             )}
           </div>

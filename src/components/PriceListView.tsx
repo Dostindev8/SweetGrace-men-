@@ -13,6 +13,8 @@ import { useCartStore } from "@/store/cart";
 type PriceListViewProps = {
   selectedCategory: CategoryId;
   searchQuery: string;
+  /** When true (Todos), render every catalog category */
+  showAll?: boolean;
 };
 
 function normalizeText(value: string): string {
@@ -26,12 +28,15 @@ function normalizeText(value: string): string {
 export function PriceListView({
   selectedCategory,
   searchQuery,
+  showAll = false,
 }: PriceListViewProps) {
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useCartStore((s) => s.showToast);
 
   const normalizedQuery = normalizeText(searchQuery);
-  const visibleCategories = CATEGORIES.filter((c) => c.id === selectedCategory);
+  const visibleCategories = showAll
+    ? CATEGORIES
+    : CATEGORIES.filter((c) => c.id === selectedCategory);
 
   return (
     <div className="space-y-6">

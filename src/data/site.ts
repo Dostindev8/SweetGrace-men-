@@ -49,7 +49,8 @@ export const SITE = {
   },
   features: {
     showChristmasCollection: false,
-    showTrustClaims: false,
+    /** Mockup aprobado: franja Compra Segura / Entrega Rápida / Hecho con Amor */
+    showTrustClaims: true,
     showUnverifiedSocial: false,
   },
 } as const;

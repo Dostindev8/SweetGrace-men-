@@ -34,6 +34,10 @@ export function Hero() {
             </span>
           </h1>
 
+          <p className="mt-4 text-base font-semibold text-[var(--tinta)]/80 sm:text-lg">
+            Postres hechos con amor, para cada ocasión.
+          </p>
+
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <a
               href={buildGenericInquiryUrl()}

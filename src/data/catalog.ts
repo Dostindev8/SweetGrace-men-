@@ -86,7 +86,7 @@ export const CATALOG: readonly Product[] = [
   // 4.1 CHEESECAKES
   {
     id: "cheesecake-tradicional",
-    name: "Traditional Cheesecake",
+    name: "Tradicional",
     category: "cheesecakes",
     variants: [
       { id: "media-docena", label: "Media docena", price: 800 },

@@ -201,11 +201,11 @@ export function Intro() {
           />
         </div>
 
-        <h1 className="font-script text-3xl leading-tight font-bold text-[var(--teal-oscuro)] sm:text-4xl md:text-5xl">
-          Te damos la bienvenida a {SITE.name}
+        <h1 className="font-script text-4xl leading-tight font-bold text-[var(--teal-oscuro)] sm:text-5xl md:text-6xl">
+          Endulza tus momentos
         </h1>
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-sm font-bold text-[var(--tinta)] sm:text-base">
-          <span>Endulza tus momentos · Pide tu postre favorito por WhatsApp</span>
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-sm font-bold text-[var(--tinta)] sm:text-base">
+          <span>{SITE.tagline}</span>
           <svg
             viewBox="0 0 24 24"
             className="h-4 w-4 fill-[var(--rosa-fuerte)] text-[var(--rosa-fuerte)]"
@@ -213,9 +213,6 @@ export function Intro() {
           >
             <path d="M12 21s-6.7-4.35-9.33-7.4C.8 11.4 1.1 8.2 3.4 6.5c2-1.5 4.7-1 6.1.7L12 9l2.5-1.8c1.4-1.7 4.1-2.2 6.1-.7 2.3 1.7 2.6 4.9.73 7.1C18.7 16.65 12 21 12 21z" />
           </svg>
-        </p>
-        <p className="mt-1 text-xs font-semibold tracking-wide text-[var(--tinta)]/70 uppercase sm:text-sm">
-          {SITE.tagline}
         </p>
 
         <div className="mt-6 w-full max-w-xs sm:max-w-sm">

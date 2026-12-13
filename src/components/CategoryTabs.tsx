@@ -1,21 +1,59 @@
 "use client";
 
+import type { ReactNode } from "react";
+import {
+  CakeSlice,
+  Cookie,
+  CupSoda,
+  Grid2X2,
+  LayoutGrid,
+  SquareStack,
+} from "lucide-react";
 import type { CategoryId } from "@/data/catalog";
 
-export type CategoryFilter = CategoryId;
+export type CategoryFilter = CategoryId | "todos";
 
 type CategoryTabsProps = {
   selected: CategoryFilter;
   onSelect: (category: CategoryFilter) => void;
 };
 
-/** Mockup home-v2: sin "Todos", sin Bizcochos en pills */
-const TABS: { id: CategoryFilter; label: string }[] = [
-  { id: "cheesecakes", label: "Cheesecakes" },
-  { id: "brownies-fondant", label: "Brownies" },
-  { id: "otros-postres", label: "Postres" },
-  { id: "flanes", label: "Flanes" },
-  { id: "galletas", label: "Galletas" },
+/** Mockup home: Todos + categorías con iconos (sin Bizcochos en pills) */
+const TABS: {
+  id: CategoryFilter;
+  label: string;
+  icon: ReactNode;
+}[] = [
+  {
+    id: "todos",
+    label: "Todos",
+    icon: <LayoutGrid className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "cheesecakes",
+    label: "Cheesecakes",
+    icon: <CakeSlice className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "brownies-fondant",
+    label: "Brownies",
+    icon: <SquareStack className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "otros-postres",
+    label: "Otros Postres",
+    icon: <CupSoda className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "flanes",
+    label: "Flanes",
+    icon: <Grid2X2 className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "galletas",
+    label: "Galletas",
+    icon: <Cookie className="h-4 w-4" aria-hidden="true" />,
+  },
 ];
 
 export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
@@ -34,12 +72,13 @@ export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelect(tab.id)}
-            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap transition ${
+            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap transition ${
               isActive
                 ? "bg-[var(--rosa-cta)] text-white shadow-sm"
                 : "border border-[var(--rosa)]/25 bg-white text-[var(--tinta)] hover:bg-[var(--rosa-suave)] hover:text-[var(--rosa-texto)]"
             }`}
           >
+            {tab.icon}
             {tab.label}
           </button>
         );
