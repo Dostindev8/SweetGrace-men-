@@ -45,7 +45,7 @@ export function ProductCard({ product }: ProductCardProps) {
       data-testid={`product-card-${product.id}`}
       className="sg-card flex h-full flex-col overflow-hidden border border-[var(--rosa)]/12 p-3 sm:p-4"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FFF7FA]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-transparent">
         <div className="relative h-full w-full p-3 sm:p-4">
           <Image
             src={image.src}
@@ -53,6 +53,8 @@ export function ProductCard({ product }: ProductCardProps) {
             fill
             sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
             className="object-contain"
+            loading="lazy"
+            decoding="async"
           />
         </div>
         {product.seasonal && (

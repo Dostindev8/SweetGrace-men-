@@ -15,8 +15,6 @@ const REQUIRED = [
   "public/icons/apple-touch-icon.png",
   "public/icons/icon-192.png",
   "public/icons/icon-512.png",
-  "public/images/intro/intro-cheesecake-fresa.jpg",
-  "public/images/intro/intro-cheesecake-fresa.webp",
   "public/images/intro/intro-kitchen.jpg",
   "public/images/intro/intro-kitchen.webp",
   "public/images/intro/intro-emblem.png",

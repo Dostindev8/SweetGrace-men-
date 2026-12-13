@@ -16,16 +16,16 @@ export const HERO_IMAGE: ProductImageAsset = {
   src: `${PRODUCTOS}/hero-cheesecake-fresa.webp`,
   fallbackSrc: `${PRODUCTOS}/hero-cheesecake-fresa.png`,
   alt: "Cheesecake tradicional de Sweet Grace con salsa y fresas frescas sobre plato blanco",
-  width: 900,
-  height: 900,
+  width: 400,
+  height: 400,
 };
 
 export const PROMO_FLAN_IMAGE: ProductImageAsset = {
   src: `${PRODUCTOS}/flan.webp`,
   fallbackSrc: `${PRODUCTOS}/flan.png`,
   alt: "Flan de leche suave con caramelo ámbar sobre plato blanco",
-  width: 800,
-  height: 600,
+  width: 520,
+  height: 250,
 };
 
 export const BACKGROUND_MESH = {
