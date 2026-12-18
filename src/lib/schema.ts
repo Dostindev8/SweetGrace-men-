@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MIN_LEAD_DAYS } from "@/config/payment.config";
+import { normalizeDominicanPhone } from "@/lib/checkout";
 
 export const MIN_QUANTITY = 1;
 export const MAX_QUANTITY = 99;
@@ -45,6 +47,22 @@ export function getTodayIsoLocal(referenceDate: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+/**
+ * Returns the earliest allowed delivery date ISO string (today + leadDays).
+ */
+export function getMinDeliveryDateIso(
+  leadDays: number = MIN_LEAD_DAYS,
+  referenceDate: Date = new Date()
+): string {
+  const safeLead = Number.isFinite(leadDays) ? Math.max(0, Math.trunc(leadDays)) : MIN_LEAD_DAYS;
+  const minDate = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() + safeLead
+  );
+  return getTodayIsoLocal(minDate);
+}
+
 export function formatIsoToDdMmYyyy(isoDate: string): string {
   const parsed = parseIsoDateLocal(isoDate);
   if (!parsed) return isoDate;
@@ -54,6 +72,9 @@ export function formatIsoToDdMmYyyy(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+/**
+ * Legacy single-step order schema (kept for backward compatibility).
+ */
 export function createOrderFormSchema(referenceDate: Date = new Date()) {
   const todayStart = new Date(
     referenceDate.getFullYear(),
@@ -112,3 +133,87 @@ export function createOrderFormSchema(referenceDate: Date = new Date()) {
 }
 
 export type OrderFormData = z.infer<ReturnType<typeof createOrderFormSchema>>;
+
+/**
+ * Step 1 schema for the 4-step checkout flow.
+ */
+export function createCheckoutStep1Schema(
+  leadDays: number = MIN_LEAD_DAYS,
+  referenceDate: Date = new Date()
+) {
+  const minIso = getMinDeliveryDateIso(leadDays, referenceDate);
+  const minDate = parseIsoDateLocal(minIso)!;
+  const minFormatted = formatIsoToDdMmYyyy(minIso);
+
+  return z
+    .object({
+      fullName: z
+        .string()
+        .trim()
+        .min(2, "Ingresa tu nombre completo.")
+        .max(100, "El nombre no puede superar los 100 caracteres."),
+      phone: z
+        .string()
+        .trim()
+        .min(1, "Ingresa tu teléfono.")
+        .refine((val) => normalizeDominicanPhone(val) !== null, {
+          message: "Ingresa un número dominicano válido (809, 829 o 849).",
+        }),
+      email: z
+        .string()
+        .trim()
+        .max(120, "El correo no puede superar los 120 caracteres.")
+        .refine((val) => val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+          message: "Ingresa un correo electrónico válido.",
+        })
+        .optional()
+        .default(""),
+      deliveryDate: z
+        .string()
+        .trim()
+        .min(1, "Selecciona la fecha de entrega.")
+        .refine((val) => parseIsoDateLocal(val) !== null, {
+          message: "Ingresa una fecha válida.",
+        })
+        .refine(
+          (val) => {
+            const parsed = parseIsoDateLocal(val);
+            return parsed !== null && parsed.getTime() >= minDate.getTime();
+          },
+          {
+            message: `Los pedidos requieren al menos ${leadDays} días de anticipación (desde ${minFormatted}).`,
+          }
+        ),
+      deliveryTime: z
+        .string()
+        .trim()
+        .min(1, "Indica la hora aproximada de entrega.")
+        .max(40, "Hora demasiado larga."),
+      deliveryMethod: z.enum(["Retiro", "Delivery"], {
+        error: "Selecciona retiro o delivery.",
+      }),
+      address: z
+        .string()
+        .trim()
+        .max(200, "La dirección no puede superar los 200 caracteres.")
+        .optional()
+        .default(""),
+      notes: z
+        .string()
+        .trim()
+        .max(300, "Las notas no pueden superar los 300 caracteres.")
+        .optional()
+        .default(""),
+    })
+    .superRefine((data, ctx) => {
+      if (data.deliveryMethod === "Delivery" && data.address.trim().length < 5) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["address"],
+          message: "Ingresa tu dirección completa para Delivery.",
+        });
+      }
+    });
+}
+
+export type CheckoutStep1Data = z.infer<ReturnType<typeof createCheckoutStep1Schema>>;

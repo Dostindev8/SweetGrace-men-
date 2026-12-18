@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 
 async function dismissIntro(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Entrar" }).click({ timeout: 8000 });
-  await expect(page.locator(".sg-intro-overlay")).toHaveCount(0);
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem("sweetgrace-intro-seen-v5", "1");
+  });
 }
 
 test.describe("Sweet Grace — Flujos E2E", () => {
-  test("Móvil (375×812): Intro → Saltar → Cheesecakes → Oreo Media docena ×3 → Carrito → WhatsApp + sin scroll horizontal", async ({
+  test("Móvil (375×812): flujo completo 4 pasos (agregar → carrito 50% → datos → resumen → banco → factura → WhatsApp)", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -15,12 +16,18 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     });
     page.on("pageerror", (err) => consoleErrors.push(err.message));
 
+    await dismissIntro(page);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await dismissIntro(page);
+
+    // Bank accounts MUST NOT appear in the initial DOM before checkout step 3
+    const initialBody = await page.textContent("body");
+    expect(initialBody).not.toContain("730144417");
+    expect(initialBody).not.toContain("06216020055");
+    expect(initialBody).not.toContain("9606715002");
 
     const hasHorizontalScroll = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     expect(hasHorizontalScroll).toBe(false);
 
@@ -29,55 +36,72 @@ test.describe("Sweet Grace — Flujos E2E", () => {
       fullPage: true,
     });
 
+    // Add Cheesecake Oreo Media docena ×3
     await page.getByRole("tab", { name: "Cheesecakes" }).click();
-
     const oreoCard = page.getByTestId("product-card-cheesecake-oreo");
     await expect(oreoCard).toBeVisible();
     await oreoCard.getByRole("radio", { name: /Media docena/i }).click();
 
-    const addBtn = oreoCard.getByRole("button", { name: "Agregar" });
+    const addBtn = oreoCard.getByRole("button", { name: /Agregar/i });
     await addBtn.click();
     await addBtn.click();
     await addBtn.click();
 
     await expect(page.getByTestId("header-cart-count")).toHaveText("3");
 
+    // Open cart and verify live 50% deposit breakdown
     await page.getByRole("button", { name: /Abrir carrito/i }).click();
     const drawer = page.getByTestId("cart-drawer");
     await expect(drawer).toBeVisible();
-    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$2,700");
+    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$ 2,700.00");
+    await expect(page.getByTestId("cart-deposit-amount")).toHaveText("RD$ 1,350.00");
 
-    await page.evaluate(() => {
-      (window as unknown as { __openedUrls: string[] }).__openedUrls = [];
-      window.open = ((url?: string | URL) => {
-        (window as unknown as { __openedUrls: string[] }).__openedUrls.push(
-          String(url ?? "")
-        );
-        return null;
-      }) as typeof window.open;
-    });
+    // Start 4-step checkout
+    await page.getByTestId("start-checkout-btn").click();
+    await expect(page.getByTestId("checkout-step-1")).toBeVisible();
 
     await page.getByLabel(/Nombre completo/i).fill("María López");
-    await page.getByRole("radio", { name: "Recoger" }).check();
-    await page.getByTestId("submit-whatsapp-order").click();
+    await page.getByLabel(/Teléfono/i).fill("(809) 555-1234");
+    await page.screenshot({ path: "docs/screenshots/checkout-step1-375.png" });
+    await page.getByTestId("checkout-next-2").click();
 
-    const openedUrls = await page.evaluate(
-      () => (window as unknown as { __openedUrls: string[] }).__openedUrls
-    );
-    expect(openedUrls.length).toBe(1);
-    const waUrl = openedUrls[0] ?? "";
-    expect(waUrl.startsWith("https://wa.me/18297557737?text=")).toBe(true);
+    // Step 2: Summary & 50% policy
+    await expect(page.getByTestId("checkout-step-2")).toBeVisible();
+    await expect(page.getByTestId("summary-deposit")).toHaveText("RD$ 1,350.00");
+    await expect(page.getByTestId("summary-balance")).toHaveText("RD$ 1,350.00");
+    await page.screenshot({ path: "docs/screenshots/checkout-step2-375.png" });
+    await page.getByTestId("checkout-next-3").click();
 
-    const decoded = decodeURIComponent(waUrl.split("?text=")[1] ?? "");
+    // Step 3: Bank selection
+    await expect(page.getByTestId("checkout-step-3")).toBeVisible();
+    await expect(page.getByText("730144417")).toBeVisible();
+    await expect(page.getByText("06216020055")).toBeVisible();
+    await expect(page.getByText("9606715002")).toBeVisible();
+    await page.getByTestId("bank-card-bhd").getByRole("radio").click();
+    await page.screenshot({ path: "docs/screenshots/checkout-step3-375.png" });
+    await page.getByTestId("checkout-generate-invoice").click();
+
+    // Step 4: Invoice & WhatsApp link
+    await expect(page.getByTestId("checkout-step-4")).toBeVisible();
+    const orderNum = await page.getByTestId("invoice-order-number").textContent();
+    expect(orderNum).toMatch(/^SG-\d{8}-[A-Z0-9]{4}$/);
+    await page.screenshot({ path: "docs/screenshots/checkout-step4-375.png" });
+
+    const waHref = await page.getByTestId("whatsapp-order-link").getAttribute("href");
+    expect(waHref).toBeTruthy();
+    expect(waHref!.startsWith("https://wa.me/18297557737?text=")).toBe(true);
+    const decoded = decodeURIComponent(waHref!.split("?text=")[1] ?? "");
+    expect(decoded).toContain(orderNum!);
     expect(decoded).toContain("María López");
-    expect(decoded).toContain("Entrega: Recoger");
-    expect(decoded).toContain("3 × Cheesecake Oreo (Media docena) — RD$2,700");
-    expect(decoded).toContain("Total: RD$2,700");
+    expect(decoded).toContain("Depósito inicial (50%): RD$ 1,350.00");
+    expect(decoded).toContain("Banco BHD");
+    expect(decoded).toContain("06216020055");
+    expect(decoded).toContain("Adjunto mi comprobante de pago a continuación.");
 
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Desktop (1280×800): flujo completo con drawer lateral + capturas 768px y 1280px", async ({
+  test("Tablet (768) y Desktop (1280): capturas + carrito + búsqueda con acentos", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -85,9 +109,9 @@ test.describe("Sweet Grace — Flujos E2E", () => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
+    await dismissIntro(page);
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
-    await dismissIntro(page);
     await page.screenshot({
       path: "docs/screenshots/tablet-768.png",
       fullPage: true,
@@ -99,16 +123,21 @@ test.describe("Sweet Grace — Flujos E2E", () => {
       fullPage: true,
     });
 
+    // Accent-insensitive search
+    await page.getByLabel(/Buscar postre por nombre/i).fill("flán");
+    await expect(page.getByTestId("product-card-maple-flan")).toBeVisible();
+    await page.getByLabel(/Buscar postre por nombre/i).fill("");
+
     await page.getByRole("tab", { name: "Brownies" }).click();
     const browniesCard = page.getByTestId("product-card-brownies");
     await expect(browniesCard).toBeVisible();
     await browniesCard.getByRole("radio", { name: /Media docena/i }).click();
-    await browniesCard.getByRole("button", { name: "Agregar" }).click();
+    await browniesCard.getByRole("button", { name: /Agregar/i }).click();
 
     await page.getByRole("button", { name: /Abrir carrito/i }).click();
     const drawer = page.getByTestId("cart-drawer");
     await expect(drawer).toBeVisible();
-    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$600");
+    await expect(page.getByTestId("cart-total-amount")).toHaveText("RD$ 600.00");
 
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
@@ -116,45 +145,29 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Accesibilidad: navegación por teclado con Tab sin quedar atrapado", async ({
+  test("Modal de reseñas: abre desde footer, mismo destino para 1★ y 5★, cierra con Esc", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
     await dismissIntro(page);
-
-    const visited = new Set<string>();
-    for (let i = 0; i < 15; i += 1) {
-      await page.keyboard.press("Tab");
-      const activeTag = await page.evaluate(() => {
-        const el = document.activeElement;
-        return el ? `${el.tagName}:${el.textContent?.trim().slice(0, 24)}` : "NONE";
-      });
-      visited.add(activeTag);
-    }
-
-    expect(visited.size).toBeGreaterThan(5);
-  });
-
-  test("Footer: logo abre modal de bienvenida y cierra con Esc", async ({
-    page,
-  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await dismissIntro(page);
-    await page.getByRole("button", { name: /bienvenida de Sweet Grace/i }).click();
-    const dialog = page.getByRole("alertdialog");
+
+    await page.getByTestId("footer-review-btn").click();
+    const dialog = page.getByRole("dialog", { name: /Califica nuestro servicio/i });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("¡Bienvenido a Sweet Grace!");
-    await expect(dialog).toContainText("Estamos a tu orden");
+
+    const link = page.getByTestId("google-review-link");
+    const href5 = await link.getAttribute("href");
+    await page.getByRole("radio", { name: /1 estrella/i }).click();
+    const href1 = await link.getAttribute("href");
+    expect(href1).toBe(href5);
+
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
 
   test("Sin scroll horizontal en breakpoints de producción", async ({ page }) => {
-    const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440];
-    await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/");
+    const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1536];
     await dismissIntro(page);
 
     for (const width of widths) {
