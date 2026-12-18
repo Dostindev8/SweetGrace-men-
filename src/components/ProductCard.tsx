@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ShoppingCart } from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
 import {
   getFullProductTitle,
   type Product,
@@ -22,9 +22,17 @@ export function ProductCard({ product }: ProductCardProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     defaultVariant?.id ?? ""
   );
+  const [justAdded, setJustAdded] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useCartStore((s) => s.showToast);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;
@@ -38,6 +46,9 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAdd = () => {
     addItem(product.id, activeVariant.id, 1);
     showToast(`Agregado: ${fullTitle} · ${activeVariant.label}`);
+    setJustAdded(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setJustAdded(false), 950);
   };
 
   return (
@@ -65,7 +76,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       <div className="mt-3 flex flex-1 flex-col items-center text-center">
-        <h3 className="font-serif text-base leading-snug font-bold text-[var(--teal-oscuro)] sm:text-lg">
+        <h3 className="text-base leading-snug font-extrabold text-[var(--teal-oscuro)] sm:text-lg">
           {product.name}
           {product.seasonal ? "*" : ""}
         </h3>
@@ -82,17 +93,31 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        <p className="mt-2 text-xl font-extrabold text-[var(--rosa-texto)] sm:text-2xl">
+        <p className="mt-auto pt-2.5 text-lg font-extrabold text-[var(--rosa-texto)] sm:text-xl">
           {formatMoney(activeVariant.price)}
         </p>
 
         <button
           type="button"
           onClick={handleAdd}
-          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--rosa-cta)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)]"
+          aria-live="polite"
+          className={`mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.97] ${
+            justAdded
+              ? "bg-[var(--menta-fuerte)]"
+              : "bg-[var(--rosa-cta)] hover:bg-[var(--rosa-fuerte)]"
+          }`}
         >
-          <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Agregar</span>
+          {justAdded ? (
+            <>
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>¡Agregado!</span>
+            </>
+          ) : (
+            <>
+              <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Agregar</span>
+            </>
+          )}
         </button>
       </div>
     </article>

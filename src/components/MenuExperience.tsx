@@ -27,11 +27,14 @@ import { CategoryTabs, type CategoryFilter } from "@/components/CategoryTabs";
 import { ProductCard } from "@/components/ProductCard";
 import { PriceListView } from "@/components/PriceListView";
 import { ChristmasCollection } from "@/components/ChristmasCollection";
+import { HowToOrderSection } from "@/components/HowToOrderSection";
+import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartButton } from "@/components/CartButton";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { Footer } from "@/components/Footer";
+import { ReviewModal } from "@/components/ReviewModal";
 
 function normalizeText(value: string): string {
   return value
@@ -47,6 +50,7 @@ export function MenuExperience() {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [searchQuery, setSearchQuery] = useState("");
   const [menuReady, setMenuReady] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const hydrate = useCartStore((s) => s.hydrate);
@@ -83,7 +87,7 @@ export function MenuExperience() {
     }
     const onDone = () => setMenuReady(true);
     window.addEventListener("sg-intro-done", onDone);
-    const fallback = window.setTimeout(() => setMenuReady(true), 7500);
+    const fallback = window.setTimeout(() => setMenuReady(true), 4500);
     return () => {
       window.removeEventListener("sg-intro-done", onDone);
       window.clearTimeout(fallback);
@@ -110,7 +114,9 @@ export function MenuExperience() {
         : CATALOG.filter((product) => product.category === selectedCategory);
 
     if (query) {
-      products = products.filter((product) =>
+      // Search across the entire catalog when user types on "todos" so nothing is hidden
+      const pool = selectedCategory === "todos" ? CATALOG : products;
+      products = pool.filter((product) =>
         normalizeText(product.name).includes(query)
       );
     } else if (selectedCategory === "todos") {
@@ -130,7 +136,7 @@ export function MenuExperience() {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="sg-wave-bg min-h-screen flex flex-col">
+    <div className="sg-wave-bg flex min-h-screen flex-col">
       <Intro />
       <Header cartTriggerRef={cartTriggerRef} />
 
@@ -147,7 +153,7 @@ export function MenuExperience() {
             <div>
               <h2
                 id="menu-heading"
-                className="font-serif text-3xl font-bold text-[var(--tinta)]"
+                className="text-3xl font-extrabold text-[var(--tinta)]"
               >
                 Nuestro Menú
               </h2>
@@ -157,7 +163,7 @@ export function MenuExperience() {
               </p>
             </div>
 
-            {/* View mode toggle + search */}
+            {/* View mode toggle */}
             <div className="flex flex-wrap items-center gap-2">
               <div
                 className="inline-flex rounded-full border border-[var(--rosa)]/30 bg-white p-1"
@@ -194,8 +200,8 @@ export function MenuExperience() {
             </div>
           </div>
 
-          {/* Search & Category Tabs */}
-          <div className="mt-5 space-y-4">
+          {/* Search & Sticky Category Tabs */}
+          <div className="mt-5 space-y-3">
             <div className="relative max-w-sm">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--tinta)]/50"
@@ -237,7 +243,7 @@ export function MenuExperience() {
             ) : viewMode === "cards" ? (
               filteredProducts.length === 0 ? (
                 <div className="sg-card p-8 text-center">
-                  <p className="font-serif text-lg font-bold text-[var(--tinta)]">
+                  <p className="text-lg font-extrabold text-[var(--tinta)]">
                     {selectedCategory === "galletas" && !searchQuery
                       ? "Muy pronto, galletas recién horneadas 🍪"
                       : "No encontramos postres con ese filtro"}
@@ -284,7 +290,11 @@ export function MenuExperience() {
           </div>
         </section>
 
+        <HowToOrderSection />
+
         <ChristmasCollection />
+
+        <AboutSection />
 
         {/* Banner CTA WhatsApp (Pedidos) */}
         <section
@@ -300,7 +310,7 @@ export function MenuExperience() {
             <div className="relative z-10 text-center md:col-span-7 md:text-left">
               <h2
                 id="cta-banner-heading"
-                className="font-serif text-3xl font-bold text-[var(--teal-oscuro)] sm:text-4xl"
+                className="text-3xl font-extrabold text-[var(--teal-oscuro)] sm:text-4xl"
               >
                 Postres que hacen
                 <span className="mt-1 block">
@@ -309,7 +319,7 @@ export function MenuExperience() {
                     dulce
                   </span>{" "}
                   <Heart
-                    className="inline h-5 w-5 fill-[var(--rosa)] text-[var(--rosa-texto)] align-middle"
+                    className="inline h-5 w-5 fill-[var(--rosa)] align-middle text-[var(--rosa-texto)]"
                     aria-hidden="true"
                   />
                 </span>
@@ -385,17 +395,22 @@ export function MenuExperience() {
         )}
       </main>
 
-      <Footer />
+      <Footer onOpenReview={() => setReviewOpen(true)} />
 
-      <CartDrawer returnFocusRef={cartTriggerRef} />
+      <CartDrawer
+        returnFocusRef={cartTriggerRef}
+        onOpenReview={() => setReviewOpen(true)}
+      />
       <CartButton />
       <WhatsAppFab />
+
+      <ReviewModal open={reviewOpen} onClose={() => setReviewOpen(false)} />
 
       {/* Accessible live toast */}
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed top-20 right-4 left-4 z-50 flex justify-center sm:left-auto"
+        className="pointer-events-none fixed right-4 bottom-4 left-4 z-[70] flex justify-center sm:top-4 sm:bottom-auto sm:left-auto"
       >
         {toast && (
           <div className="pointer-events-auto rounded-full bg-[var(--tinta)] px-5 py-2.5 text-xs font-bold text-white shadow-lg sm:text-sm">

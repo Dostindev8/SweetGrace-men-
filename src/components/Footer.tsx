@@ -4,12 +4,16 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   ChefHat,
+  Heart,
   Home,
   Mail,
+  MapPin,
   Package,
   Phone,
   ShoppingBasket,
+  Star,
 } from "lucide-react";
+import { GOOGLE_REPUTATION } from "@/config/reviews.config";
 import { SITE } from "@/data/site";
 import { HERO_IMAGE } from "@/data/product-images";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
@@ -22,12 +26,18 @@ import {
 const QUICK_LINKS = [
   { href: "#inicio", label: "Inicio", Icon: Home },
   { href: "#menu", label: "Menú", Icon: ShoppingBasket },
-  { href: "#pedidos", label: "Pedidos", Icon: Package },
+  { href: "#como-pedir", label: "Cómo pedir", Icon: Package },
+  { href: "#nosotros", label: "Nosotros", Icon: Heart },
   { href: "#contacto", label: "Contacto", Icon: Phone },
 ] as const;
 
-export function Footer() {
+type FooterProps = {
+  onOpenReview: () => void;
+};
+
+export function Footer({ onOpenReview }: FooterProps) {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const currentYear = new Date().getFullYear();
 
   const openWelcome = () => {
     try {
@@ -55,7 +65,7 @@ export function Footer() {
               type="button"
               onClick={openWelcome}
               aria-label="Abrir mensaje de bienvenida de Sweet Grace"
-              className="inline-flex cursor-pointer items-center justify-center rounded-full border-[3px] border-[var(--rosa)] bg-white p-1 shadow-[0_8px_20px_rgba(234,118,157,0.28)] transition hover:scale-[1.03] hover:shadow-[0_10px_24px_rgba(234,118,157,0.36)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rosa-fuerte)]"
+              className="inline-flex cursor-pointer items-center justify-center rounded-full border-[3px] border-[var(--rosa)] bg-white p-1 shadow-[0_8px_20px_rgba(234,118,157,0.28)] transition hover:scale-[1.03] hover:shadow-[0_10px_24px_rgba(234,118,157,0.36)] active:scale-[0.98]"
             >
               <span className="relative block h-[72px] w-[72px] md:h-24 md:w-24">
                 <Image
@@ -68,9 +78,13 @@ export function Footer() {
                 />
               </span>
             </button>
-            <p className="text-sm font-bold text-[var(--tinta)]">{SITE.name}</p>
-            <p className="text-xs font-semibold tracking-wide text-[var(--tinta)]/65 uppercase">
+            <p className="text-sm font-extrabold text-[var(--tinta)]">{SITE.name}</p>
+            <p className="text-xs font-semibold tracking-wide text-[var(--tinta)]/70 uppercase">
               {SITE.tagline}
+            </p>
+            <p className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--teal-oscuro)]">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
+              {GOOGLE_REPUTATION.label}
             </p>
           </div>
 
@@ -124,9 +138,21 @@ export function Footer() {
                 />
                 <span className="truncate">{SITE.email}</span>
               </a>
+              <p className="inline-flex w-full max-w-xs items-start gap-2 rounded-2xl bg-white/80 px-4 py-2.5 text-left text-xs font-semibold text-[var(--tinta)]/85 shadow-sm">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rosa-texto)]"
+                  aria-hidden="true"
+                />
+                <span>{SITE.addressShort}</span>
+              </p>
+              {SITE.schedule && (
+                <p className="text-xs font-semibold text-[var(--tinta)]/75">
+                  Horario: {SITE.schedule}
+                </p>
+              )}
             </div>
 
-            <div className="mt-4 flex items-center justify-center gap-2 md:justify-start">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
               <a
                 href={SITE.instagramUrl}
                 target="_blank"
@@ -136,6 +162,15 @@ export function Footer() {
               >
                 <InstagramIcon className="h-5 w-5" />
               </a>
+              <button
+                type="button"
+                data-testid="footer-review-btn"
+                onClick={onOpenReview}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--rosa)]/35 bg-white px-4 py-2 text-xs font-extrabold text-[var(--rosa-texto)] shadow-sm transition hover:bg-[var(--rosa-suave)]/60"
+              >
+                <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />
+                Califica nuestro servicio
+              </button>
             </div>
           </div>
 
@@ -176,8 +211,9 @@ export function Footer() {
               <span className="font-extrabold">{SITE.logicCodeSpot.name}</span>
             </a>
           </p>
-          <p className="text-center text-xs font-semibold opacity-90">
-            © 2026 {SITE.name}. Todos los derechos reservados.
+          <p className="text-center text-xs font-semibold opacity-95">
+            © <span suppressHydrationWarning>{currentYear}</span> {SITE.name}. Todos los
+            derechos reservados.
           </p>
         </div>
       </div>

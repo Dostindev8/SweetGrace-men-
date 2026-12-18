@@ -58,31 +58,34 @@ const TABS: {
 
 export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
   return (
-    <div
-      role="tablist"
-      aria-label="Filtrar postres por categoría"
-      className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {TABS.map((tab) => {
-        const isActive = selected === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(tab.id)}
-            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap transition ${
-              isActive
-                ? "bg-[var(--rosa-cta)] text-white shadow-sm"
-                : "border border-[var(--rosa)]/25 bg-white text-[var(--tinta)] hover:bg-[var(--rosa-suave)] hover:text-[var(--rosa-texto)]"
-            }`}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        );
-      })}
+    <div className="sg-sticky-cats sticky top-[4.25rem] z-30 -mx-4 border-y border-[var(--rosa)]/15 px-4 py-2 sm:top-[4.75rem] sm:-mx-6 sm:px-6">
+      <div
+        role="tablist"
+        aria-label="Filtrar postres por categoría"
+        className="flex snap-x snap-mandatory items-center gap-2 overflow-x-auto scroll-smooth py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {TABS.map((tab) => {
+          const isActive = selected === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-current={isActive ? "true" : undefined}
+              onClick={() => onSelect(tab.id)}
+              className={`inline-flex min-h-[44px] shrink-0 snap-start items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap transition active:scale-[0.97] ${
+                isActive
+                  ? "bg-[var(--rosa-cta)] text-white shadow-sm"
+                  : "border border-[var(--rosa)]/25 bg-white text-[var(--tinta)] hover:bg-[var(--rosa-suave)] hover:text-[var(--rosa-texto)]"
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
