@@ -1,16 +1,17 @@
-# Sweet Grace — Menú Digital
+# Sweet Grace SDQ — Menú Digital & Pedidos
 
-Menú digital estático, accesible y verificado para **Sweet Grace** (*"Postres hechos para endulzar momentos"*), con armado de carrito en el navegador y cierre directo de pedidos por WhatsApp.
+Menú digital estático, accesible y verificado para **Sweet Grace SDQ | Postres & Recetas Tradicionales** (*"Postres hechos para endulzar momentos"*), con carrito persistente, flujo de compra en 4 pasos con política del **50% de depósito**, factura descargable y cierre directo por WhatsApp.
 
 ## Stack Técnico
 
 - **Next.js 15** (App Router) + **React 19** + **TypeScript estricto**
 - **Tailwind CSS v4** con tokens de marca Sweet Grace y contraste WCAG 2.2 AA
+- **Tipografía**: 2 familias locales (`Dancing Script Variable` + `Nunito Variable` vía `@fontsource-variable`)
+- **Animaciones**: CSS puro con `cubic-bezier` (150–300 ms) y soporte `prefers-reduced-motion`
 - **Zustand** (estado del carrito + sincronización entre pestañas)
-- **Zod** (validación fail-closed de `localStorage` y formulario de pedido)
-- **Framer Motion** (intro animada respetando `prefers-reduced-motion`)
-- **Vitest + Testing Library** (tests unitarios e invariantes del catálogo)
-- **Playwright** (tests E2E móvil 375px, desktop 1280px y teclado)
+- **Zod** (validación fail-closed de `localStorage` y formulario de checkout)
+- **Vitest + Testing Library** (tests unitarios, aritmética en centavos y paridad de cuentas bancarias)
+- **Playwright** (tests E2E móvil 375px, tablet 768px, desktop 1280px y flujo completo de compra)
 
 ## Cómo ejecutar en local
 
@@ -24,27 +25,28 @@ Abre [http://localhost:3000](http://localhost:3000).
 ### Comandos de verificación
 
 ```bash
-npm run typecheck   # tsc --noEmit
-npm run lint        # ESLint
-npm test            # Vitest (invariantes de catálogo, carrito, WhatsApp, formulario)
-npm run build       # Build de producción Next.js
-npm run test:e2e    # Playwright E2E (requiere build previo)
+npm run typecheck      # tsc --noEmit
+npm run lint           # ESLint
+npm test               # Vitest (catálogo, carrito, dinero en centavos, checkout, paridad UI)
+npm run verify:assets  # Verifica assets requeridos
+npm run verify:images  # Verifica imágenes del catálogo
+npm run build          # Build de producción Next.js
+npm run test:e2e       # Playwright E2E (requiere build previo)
 ```
 
-## Cómo editar precios o productos
+## Cómo editar la configuración (sin tocar la lógica)
 
-1. Toda la fuente de verdad del catálogo vive en **`src/data/catalog.ts`**.
-2. Los datos del negocio (número de WhatsApp, handle de Instagram y flags de funcionalidades) viven en **`src/config/business.ts`**.
-3. Al modificar cualquier producto o precio en `src/data/catalog.ts`, actualiza también los invariantes de conteo y suma total en `tests/unit/catalog.test.ts` y ejecuta `npm test` para verificar integridad.
-4. Los totales del carrito **nunca** se leen desde `localStorage`: siempre se recalculan contra `src/data/catalog.ts` (política *fail-closed*).
+| Qué quieres cambiar | Archivo | Notas |
+|---|---|---|
+| **Menú, categorías y precios** | `src/data/catalog.ts` | Al cambiar productos/precios, actualiza también `tests/unit/catalog.test.ts` y corre `npm test`. |
+| **Cuentas bancarias y cédula** | `src/config/payment.config.ts` | Banco Popular, BHD, Banreservas, `CEDULA` y `ACCOUNT_HOLDER` (se oculta mientras esté vacío). Solo se renderizan en los pasos 3 y 4 del checkout. |
+| **Política del 50% y anticipación mínima** | `src/config/payment.config.ts` | `DEPOSIT_RATE = 0.5`, `MIN_LEAD_DAYS = 2` (en días), y textos en `PAYMENT_COPY`. El depósito se calcula en centavos enteros redondeado hacia arriba al centavo (`depósito + saldo = total`). |
+| **WhatsApp, Instagram, correo y dirección** | `src/data/site.ts` (re-exportado por `src/config/business.ts`) | `whatsappE164`, `whatsappDisplay`, `instagramUrl`, `email`, `addressShort`, `schedule`. |
+| **Reseñas de Google y reputación** | `src/config/reviews.config.ts` | `GOOGLE_PLACE_ID` (cuando esté vacío usa búsqueda en Google Maps como fallback; nunca filtra según estrellas), `GOOGLE_REPUTATION` (`5.0 ★ · 26 opiniones en Google`) y `TESTIMONIALS`. |
+| **Headers de seguridad (CSP, HSTS)** | `vercel.json` | Incluye CSP, HSTS, `Referrer-Policy`, `X-Content-Type-Options` y `Permissions-Policy`. |
 
-## Límites de la integración con Instagram
+### Notas importantes
 
-Instagram **no permite** precargar texto en mensajes directos ni integrar un carrito mediante API pública en un sitio web estático. Por ello, la integración oficial en este menú consiste en:
-
-- Enlace directo al perfil oficial: `https://www.instagram.com/sweetgracesdq/`
-- Botón **"Escribir por Instagram"** en el carrito: copia el resumen del pedido al portapapeles y abre `https://ig.me/m/sweetgracesdq` para que el cliente lo pegue en el chat.
-
-## Capturas de verificación
-
-Las capturas automáticas a 375px, 768px y 1280px se generan en `docs/screenshots/`.
+- **Carrito fail-closed**: los totales **nunca** se leen desde `localStorage`; siempre se recalculan contra `src/data/catalog.ts`. Si un dato guardado está corrupto, se limpia automáticamente.
+- **Comprobante en WhatsApp**: `wa.me` no permite adjuntar imágenes automáticamente desde el enlace. El cliente envía el mensaje prellenado y luego adjunta la foto de su comprobante en el chat.
+- **Capturas de verificación**: se generan en `docs/screenshots/` al ejecutar `npm run test:e2e`.
