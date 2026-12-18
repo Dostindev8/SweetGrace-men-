@@ -1,28 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --font-nunito: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-playfair: "Playfair Display Variable", Georgia, serif;
-  --font-dancing: "Dancing Script Variable", cursive;
+  /* Typography — strictly 2 families: Nunito (sans) + Dancing Script (script) */
+  --font-nunito: "Nunito Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-dancing: "Dancing Script Variable", "Brush Script MT", cursive;
+  --font-playfair: var(--font-nunito);
+
+  /* Brand palette derived from official Sweet Grace logo */
   --rosa: #EA769D;
-  --rosa-fuerte: #EB5887;
-  --rosa-cta: #E45A86;
-  --rosa-texto: #D94874;
+  --rosa-fuerte: #D93B6E;
+  --rosa-cta: #D63E6F;
+  --rosa-texto: #B42352;
   --rosa-suave: #FDD2DF;
-  --rosa-footer: #F76994;
-  --rosa-fondo: #FDD2DF;
-  --fondo-pagina: #FEF6FB;
+  --rosa-suave-bg: #FFF5F8;
+  --rosa-footer: #D63E6F;
+  --rosa-fondo: #FDE4EC;
+  --fondo-pagina: #FFF8FB;
   --menta: #AFE8CE;
-  --menta-fuerte: #2E8B6E;
+  --menta-suave: #E6F8EF;
+  --menta-fuerte: #1F6F54;
   --verde-cinta: #9DBFA6;
-  --teal-oscuro: #1F3A3A;
-  --tinta: #1F2A37;
-  --crema: #FEF6FB;
+  --teal-oscuro: #16323B;
+  --tinta: #1A2B34;
+  --crema: #FFF8FB;
   --whatsapp: #25D366;
-  --whatsapp-cta: #12A150;
+  --whatsapp-cta: #118240;
+
+  /* Spacing & shape tokens (4/8 scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
   --tarjeta-radio: 22px;
-  --intro-duration: 6500ms;
-  --intro-exit: 600ms;
+  --radio-sm: 12px;
+  --radio-md: 18px;
+  --radio-lg: 28px;
+  --radio-pill: 9999px;
+
+  /* Shadows */
+  --sombra-card: 0 8px 28px rgba(214, 62, 111, 0.12);
+  --sombra-card-hover: 0 14px 34px rgba(214, 62, 111, 0.2);
+
+  /* Motion (150–300ms physical easing) */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --intro-exit: 360ms;
 }
 
 @theme inline {
@@ -40,9 +65,9 @@
   --color-crema: var(--crema);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-cta: var(--whatsapp-cta);
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, serif;
-  --font-script: var(--font-dancing), cursive;
+  --font-sans: var(--font-nunito);
+  --font-serif: var(--font-nunito);
+  --font-script: var(--font-dancing);
 }
 
 html {
@@ -53,9 +78,19 @@ html {
 body {
   background-color: var(--fondo-pagina);
   color: var(--tinta);
-  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-nunito);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
 }
 
 :focus-visible {
@@ -66,14 +101,16 @@ body {
 .sg-card {
   background-color: #ffffff;
   border-radius: var(--tarjeta-radio);
-  box-shadow: 0 8px 28px rgba(234, 118, 157, 0.14);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: var(--sombra-card);
+  transition:
+    transform var(--motion-fast) var(--ease-spring),
+    box-shadow var(--motion-fast) var(--ease-spring);
 }
 
 @media (hover: hover) {
   .sg-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 34px rgba(234, 118, 157, 0.2);
+    box-shadow: var(--sombra-card-hover);
   }
 }
 
@@ -81,10 +118,10 @@ body {
   background-color: var(--fondo-pagina);
   background-image:
     url("/images/backgrounds/manchas-pastel.webp"),
-    radial-gradient(circle at 8% 12%, rgba(253, 210, 223, 0.85) 0%, transparent 38%),
-    radial-gradient(circle at 92% 10%, rgba(175, 232, 206, 0.55) 0%, transparent 36%),
-    radial-gradient(circle at 85% 75%, rgba(253, 210, 223, 0.7) 0%, transparent 40%),
-    radial-gradient(circle at 12% 85%, rgba(175, 232, 206, 0.45) 0%, transparent 35%);
+    radial-gradient(circle at 8% 12%, rgba(253, 210, 223, 0.8) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(175, 232, 206, 0.5) 0%, transparent 36%),
+    radial-gradient(circle at 85% 75%, rgba(253, 210, 223, 0.65) 0%, transparent 40%),
+    radial-gradient(circle at 12% 85%, rgba(175, 232, 206, 0.4) 0%, transparent 35%);
   background-size: cover, auto, auto, auto, auto;
   background-position: center, 0 0, 100% 0, 100% 100%, 0 100%;
   background-repeat: no-repeat;
@@ -92,25 +129,25 @@ body {
 
 .sg-image-well {
   background: linear-gradient(160deg, #fff7fa 0%, #ffe4ee 55%, #f7fff9 100%);
-  border-radius: 18px;
+  border-radius: var(--radio-md);
 }
 
 .sg-intro-enter {
-  animation: sgFadeScale 0.65s ease-out both;
+  animation: sgFadeScale 280ms var(--ease-spring) both;
 }
 
 .sg-heart-beat {
-  animation: sgHeartBeat 0.9s ease-in-out 0.45s 1 both;
+  animation: sgHeartBeat 300ms var(--ease-spring) 250ms 1 both;
 }
 
 .sg-badge-pop {
-  animation: sgBadgePop 0.35s ease-out;
+  animation: sgBadgePop 260ms var(--ease-spring);
 }
 
 @keyframes sgFadeScale {
   from {
     opacity: 0;
-    transform: scale(0.93);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -124,74 +161,56 @@ body {
     transform: scale(1);
   }
   45% {
-    transform: scale(1.28);
+    transform: scale(1.24);
   }
 }
 
 @keyframes sgBadgePop {
   0% {
-    transform: scale(0.7);
+    transform: scale(0.72);
   }
   60% {
-    transform: scale(1.18);
+    transform: scale(1.16);
   }
   100% {
     transform: scale(1);
   }
 }
 
-/* ─── Intro overlay ─── */
+/* ─── Intro overlay (opaque layered composition, zero broken alpha) ─── */
 .sg-intro-overlay {
-  background-color: #fdd2df;
-  background-image: url("/images/intro/intro-kitchen.webp");
-  background-size: cover;
-  background-position: center;
+  background-color: var(--rosa-suave-bg);
 }
 
 .sg-intro-exit {
   opacity: 0;
-  transform: scale(1.015);
+  transform: translateY(-8px) scale(1.015);
   transition:
-    opacity var(--intro-exit, 600ms) ease-out,
-    transform var(--intro-exit, 600ms) ease-out;
+    opacity var(--intro-exit, 360ms) var(--ease-spring),
+    transform var(--intro-exit, 360ms) var(--ease-spring);
 }
 
 .sg-welcome-modal {
-  animation: sgFadeScale 0.35s ease-out both;
+  animation: sgFadeScale 240ms var(--ease-spring) both;
 }
 
+/* Soft veil gradient for AA contrast over the opaque kitchen photo */
 .sg-intro-veil {
   background: linear-gradient(
     180deg,
-    rgba(253, 210, 223, 0.28) 0%,
-    rgba(254, 246, 251, 0.12) 38%,
-    rgba(253, 210, 223, 0.22) 100%
+    rgba(255, 245, 248, 0.82) 0%,
+    rgba(255, 255, 255, 0.72) 42%,
+    rgba(255, 245, 248, 0.54) 68%,
+    rgba(253, 210, 223, 0.24) 100%
   );
 }
 
-.sg-intro-bg {
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.55) 0%, transparent 32%),
-    radial-gradient(circle at 88% 12%, rgba(175, 232, 206, 0.45) 0%, transparent 28%),
-    radial-gradient(circle at 70% 70%, rgba(234, 118, 157, 0.18) 0%, transparent 40%);
-}
-
-.sg-intro-corner-tl {
-  background: radial-gradient(circle at 0 0, rgba(234, 118, 157, 0.45) 0%, transparent 70%);
-  border-bottom-right-radius: 100%;
-}
-
-.sg-intro-corner-br {
-  background: radial-gradient(circle at 100% 100%, rgba(234, 118, 157, 0.4) 0%, transparent 70%);
-  border-top-left-radius: 100%;
-}
-
 .sg-intro-logo {
-  animation: sgIntroLogo 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sgIntroLogo 280ms var(--ease-spring) both;
 }
 
 .sg-intro-track {
-  border: 1px solid rgba(234, 118, 157, 0.25);
+  border: 1px solid rgba(214, 62, 111, 0.28);
 }
 
 .sg-intro-bar {
@@ -199,53 +218,31 @@ body {
     -45deg,
     #ea769d,
     #ea769d 8px,
-    #eb5887 8px,
-    #eb5887 16px
+    #d63e6f 8px,
+    #d63e6f 16px
   );
+  transition: transform 180ms var(--ease-spring);
 }
 
-.sg-float-heart {
+.sg-svg-heart {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  background: radial-gradient(circle at 30% 30%, #ffb3c9, #ea769d 60%, #d94874);
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  opacity: 0.55;
-  animation: sgFloatHeart 7s ease-in-out infinite;
+  opacity: 0.75;
+  filter: drop-shadow(0 4px 10px rgba(214, 62, 111, 0.25));
+  transition: transform 240ms var(--ease-spring);
+  animation: sgFloatSvgHeart 3.6s var(--ease-spring) infinite;
 }
 
-.sg-float-heart::before,
-.sg-float-heart::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  background: inherit;
-  border-radius: 50%;
-}
-.sg-float-heart::before {
-  top: -9px;
-  left: 0;
-}
-.sg-float-heart::after {
-  top: 0;
-  left: 9px;
-}
-
-.sg-float-heart-1 { top: 12%; left: 8%; animation-delay: 0s; }
-.sg-float-heart-2 { top: 22%; right: 12%; animation-delay: 1.2s; width: 14px; height: 14px; }
-.sg-float-heart-3 { top: 48%; left: 6%; animation-delay: 0.6s; width: 12px; height: 12px; }
-.sg-float-heart-4 { top: 38%; right: 8%; animation-delay: 2s; }
-.sg-float-heart-5 { top: 62%; left: 14%; animation-delay: 1.5s; width: 10px; height: 10px; }
-.sg-float-heart-6 { top: 18%; left: 42%; animation-delay: 2.4s; width: 12px; height: 12px; }
-.sg-float-heart-7 { top: 55%; right: 18%; animation-delay: 0.3s; width: 16px; height: 16px; }
-.sg-float-heart-8 { top: 70%; right: 40%; animation-delay: 1.8s; width: 11px; height: 11px; }
+.sg-svg-heart-1 { top: 6%; left: 18%; width: 28px; animation-delay: 0s; }
+.sg-svg-heart-2 { top: 20%; left: 7%; width: 32px; animation-delay: 0.6s; }
+.sg-svg-heart-3 { top: 36%; left: 11%; width: 24px; animation-delay: 1.1s; }
+.sg-svg-heart-4 { top: 24%; right: 8%; width: 30px; animation-delay: 0.4s; }
+.sg-svg-heart-5 { top: 76%; right: 10%; width: 26px; animation-delay: 1.4s; }
+.sg-svg-heart-6 { top: 14%; right: 24%; width: 18px; animation-delay: 0.9s; }
 
 @keyframes sgIntroLogo {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.94);
   }
   to {
     opacity: 1;
@@ -253,16 +250,21 @@ body {
   }
 }
 
-@keyframes sgFloatHeart {
+@keyframes sgFloatSvgHeart {
   0%,
   100% {
-    transform: rotate(-45deg) translateY(0);
-    opacity: 0.35;
+    transform: translateY(0) scale(1);
   }
   50% {
-    transform: rotate(-45deg) translateY(-18px);
-    opacity: 0.7;
+    transform: translateY(-10px) scale(1.04);
   }
+}
+
+/* ─── Sticky category bar backdrop ─── */
+.sg-sticky-cats {
+  background: rgba(255, 248, 251, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -276,7 +278,7 @@ body {
     transform: none;
   }
   .sg-intro-logo,
-  .sg-float-heart,
+  .sg-svg-heart,
   .sg-welcome-modal {
     animation: none !important;
   }
