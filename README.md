@@ -40,8 +40,8 @@ npm run test:e2e       # Playwright E2E (requiere build previo)
 |---|---|---|
 | **Menú, categorías y precios** | `src/data/catalog.ts` | Al cambiar productos/precios, actualiza también `tests/unit/catalog.test.ts` y corre `npm test`. |
 | **Cuentas bancarias y cédula** | `src/config/payment.config.ts` | Banco Popular, BHD, Banreservas, `CEDULA` y `ACCOUNT_HOLDER` (se oculta mientras esté vacío). Solo se renderizan en los pasos 3 y 4 del checkout. |
-| **Política del 50% y anticipación mínima** | `src/config/payment.config.ts` | `DEPOSIT_RATE = 0.5`, `MIN_LEAD_DAYS = 2` (en días), y textos en `PAYMENT_COPY`. El depósito se calcula en centavos enteros redondeado hacia arriba al centavo (`depósito + saldo = total`). |
-| **WhatsApp, Instagram, correo y dirección** | `src/data/site.ts` (re-exportado por `src/config/business.ts`) | `whatsappE164`, `whatsappDisplay`, `instagramUrl`, `email`, `addressShort`, `schedule`. |
+| **Política del 50%, delivery y anticipación mínima** | `src/config/payment.config.ts` | `DEPOSIT_RATE = 0.5`, `DELIVERY_FEE = 300` (RD$, solo Delivery), `MIN_LEAD_DAYS = 2` (en días), y textos en `PAYMENT_COPY`. El depósito se calcula sobre el TOTAL final (incluye delivery) en centavos enteros, redondeado hacia arriba al centavo. |
+| **WhatsApp, Instagram y dirección** | `src/data/site.ts` (re-exportado por `src/config/business.ts`) | `whatsappE164`, `whatsappDisplay`, `instagramUrl`, `addressShort`, `schedule`. El enlace de Maps (`getStoreMapsUrl`) se usa para compartir la ubicación del local tras confirmar un retiro. |
 | **Reseñas de Google y reputación** | `src/config/reviews.config.ts` | `GOOGLE_PLACE_ID` (cuando esté vacío usa búsqueda en Google Maps como fallback; nunca filtra según estrellas), `GOOGLE_REPUTATION` (`5.0 ★ · 26 opiniones en Google`) y `TESTIMONIALS`. |
 | **Headers de seguridad (CSP, HSTS)** | `vercel.json` | Incluye CSP, HSTS, `Referrer-Policy`, `X-Content-Type-Options` y `Permissions-Policy`. |
 

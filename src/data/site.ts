@@ -4,11 +4,9 @@
  */
 
 const DEFAULT_WHATSAPP_E164 = "18297557737";
-const DEFAULT_EMAIL = "graceestepan.tm@gmail.com";
 const DEFAULT_SITE_URL = "https://sweet-grace-postres.vercel.app";
 
 const envWhatsApp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
-const envEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
 const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
 export const SITE = {
@@ -27,7 +25,6 @@ export const SITE = {
   whatsappE164:
     envWhatsApp && envWhatsApp.length >= 10 ? envWhatsApp : DEFAULT_WHATSAPP_E164,
   whatsappDisplay: "+1 (829) 755-7737",
-  email: envEmail && envEmail.includes("@") ? envEmail : DEFAULT_EMAIL,
   siteUrl: envSiteUrl && envSiteUrl.startsWith("http") ? envSiteUrl : DEFAULT_SITE_URL,
   currency: "RD$",
   instagramHandle: "sweetgracesdq",
@@ -66,3 +63,10 @@ export const SITE = {
 } as const;
 
 export type SiteConfig = typeof SITE;
+
+/** Google Maps search URL for staff to share the pickup location after confirmation. */
+export function getStoreMapsUrl(
+  address: string = SITE.addressShort
+): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}

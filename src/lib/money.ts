@@ -1,4 +1,5 @@
 import { BUSINESS } from "@/config/business";
+import { DELIVERY_FEE, DEPOSIT_RATE } from "@/config/payment.config";
 
 const ES_DO_FORMATTER = new Intl.NumberFormat("es-DO", {
   minimumFractionDigits: 2,
@@ -20,14 +21,36 @@ export interface DepositSplitCents {
 }
 
 /**
- * Splits a total in integer cents into 50% deposit (rounded UP to the cent)
+ * Splits a total in integer cents into deposit (DEPOSIT_RATE, rounded UP to the cent)
  * and remaining balance (total - deposit) so deposit + balance always equals total.
  */
 export function calculateDepositSplitCents(totalCents: number): DepositSplitCents {
   const safeTotal = Number.isFinite(totalCents) ? Math.max(0, Math.round(totalCents)) : 0;
-  const depositCents = Math.ceil(safeTotal / 2);
+  const rate = Number.isFinite(DEPOSIT_RATE) ? Math.min(1, Math.max(0, DEPOSIT_RATE)) : 0.5;
+  const depositCents = Math.ceil(safeTotal * rate);
   const balanceCents = safeTotal - depositCents;
   return { totalCents: safeTotal, depositCents, balanceCents };
+}
+
+export interface OrderTotalsCents extends DepositSplitCents {
+  subtotalCents: number;
+  deliveryFeeCents: number;
+}
+
+/**
+ * Adds the configured delivery fee (in cents) when Delivery is selected.
+ * Deposit is always calculated on the final TOTAL, including delivery.
+ */
+export function calculateOrderTotalsCents(
+  subtotalCents: number,
+  isDelivery: boolean
+): OrderTotalsCents {
+  const safeSubtotal = Number.isFinite(subtotalCents)
+    ? Math.max(0, Math.round(subtotalCents))
+    : 0;
+  const deliveryFeeCents = isDelivery ? pesosToCents(DELIVERY_FEE) : 0;
+  const split = calculateDepositSplitCents(safeSubtotal + deliveryFeeCents);
+  return { subtotalCents: safeSubtotal, deliveryFeeCents, ...split };
 }
 
 /**

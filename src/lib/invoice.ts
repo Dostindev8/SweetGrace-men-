@@ -5,7 +5,7 @@
 import { ACCOUNT_HOLDER, CEDULA, PAYMENT_COPY, type BankAccount } from "@/config/payment.config";
 import { SITE } from "@/data/site";
 import { formatDominicanPhoneDisplay, sanitizeText } from "@/lib/checkout";
-import { calculateDepositSplitCents, formatCents } from "@/lib/money";
+import { calculateOrderTotalsCents, formatCents } from "@/lib/money";
 import { formatIsoToDdMmYyyy, type CheckoutStep1Data } from "@/lib/schema";
 import type { CheckoutOrderLine } from "@/lib/whatsapp";
 
@@ -18,8 +18,9 @@ export interface InvoicePayload {
 }
 
 export function buildInvoicePlainText(payload: InvoicePayload): string {
-  const totalCents = payload.lines.reduce((acc, l) => acc + l.lineTotalCents, 0);
-  const split = calculateDepositSplitCents(totalCents);
+  const subtotalCents = payload.lines.reduce((acc, l) => acc + l.lineTotalCents, 0);
+  const isDelivery = payload.customer.deliveryMethod === "Delivery";
+  const totals = calculateOrderTotalsCents(subtotalCents, isDelivery);
   const out = [
     `${SITE.businessName}`,
     SITE.tagline,
@@ -40,8 +41,14 @@ export function buildInvoicePlainText(payload: InvoicePayload): string {
     `Entrega: ${formatIsoToDdMmYyyy(payload.customer.deliveryDate)} (${sanitizeText(payload.customer.deliveryTime, 40)})`,
     `Método: ${payload.customer.deliveryMethod}`
   );
-  if (payload.customer.deliveryMethod === "Delivery" && payload.customer.address?.trim()) {
+  if (isDelivery && payload.customer.address?.trim()) {
     out.push(`Dirección: ${sanitizeText(payload.customer.address, 200)}`);
+    if (payload.customer.reference?.trim()) {
+      out.push(`Referencia: ${sanitizeText(payload.customer.reference, 160)}`);
+    }
+  }
+  if (!isDelivery) {
+    out.push(PAYMENT_COPY.pickupWhatsAppLine);
   }
   out.push("----------------------------------------", "DETALLE:");
   payload.lines.forEach((line) => {
@@ -54,9 +61,13 @@ export function buildInvoicePlainText(payload: InvoicePayload): string {
   });
   out.push(
     "----------------------------------------",
-    `Subtotal:               ${formatCents(split.totalCents)}`,
-    `DEPÓSITO 50% (ahora):   ${formatCents(split.depositCents)}`,
-    `SALDO 50% (al entregar):${formatCents(split.balanceCents)}`,
+    `Subtotal:               ${formatCents(totals.subtotalCents)}`,
+    ...(isDelivery
+      ? [`Cargo de delivery:      ${formatCents(totals.deliveryFeeCents)}`]
+      : []),
+    `TOTAL:                  ${formatCents(totals.totalCents)}`,
+    `DEPÓSITO 50% (ahora):   ${formatCents(totals.depositCents)}`,
+    `SALDO 50% (al entregar):${formatCents(totals.balanceCents)}`,
     "----------------------------------------",
     `PAGO POR DEPÓSITO:`,
     `Banco: ${payload.bank.name}`,
@@ -101,14 +112,16 @@ function wrapText(
 export async function generateInvoiceBlob(
   payload: InvoicePayload
 ): Promise<{ blob: Blob; filename: string; mimeType: string }> {
-  const totalCents = payload.lines.reduce((acc, l) => acc + l.lineTotalCents, 0);
-  const split = calculateDepositSplitCents(totalCents);
+  const subtotalCents = payload.lines.reduce((acc, l) => acc + l.lineTotalCents, 0);
+  const isDelivery = payload.customer.deliveryMethod === "Delivery";
+  const split = calculateOrderTotalsCents(subtotalCents, isDelivery);
 
   try {
     const width = 760;
     const pad = 48;
     const contentWidth = width - pad * 2;
-    const estimatedHeight = 680 + payload.lines.length * 54 + (payload.customer.notes ? 56 : 0);
+    const estimatedHeight =
+      740 + payload.lines.length * 54 + (payload.customer.notes ? 56 : 0) + (isDelivery ? 40 : 0);
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -172,9 +185,13 @@ export async function generateInvoiceBlob(
         : null,
       `Entrega: ${formatIsoToDdMmYyyy(payload.customer.deliveryDate)} · ${sanitizeText(payload.customer.deliveryTime, 40)}`,
       `Método: ${payload.customer.deliveryMethod}`,
-      payload.customer.deliveryMethod === "Delivery" && payload.customer.address?.trim()
+      isDelivery && payload.customer.address?.trim()
         ? `Dirección: ${sanitizeText(payload.customer.address, 200)}`
         : null,
+      isDelivery && payload.customer.reference?.trim()
+        ? `Referencia: ${sanitizeText(payload.customer.reference, 160)}`
+        : null,
+      !isDelivery ? PAYMENT_COPY.pickupLocationNotice : null,
     ].filter(Boolean) as string[];
 
     for (const row of customerRows) {
@@ -224,26 +241,45 @@ export async function generateInvoiceBlob(
     ctx.fillStyle = "#FFFFFF";
     ctx.strokeStyle = "#EA769D";
     ctx.lineWidth = 1.5;
-    ctx.fillRect(pad, y, contentWidth, 108);
-    ctx.strokeRect(pad, y, contentWidth, 108);
+    const totalsBoxHeight = isDelivery ? 168 : 140;
+    ctx.fillRect(pad, y, contentWidth, totalsBoxHeight);
+    ctx.strokeRect(pad, y, contentWidth, totalsBoxHeight);
 
-    y += 30;
+    y += 28;
     ctx.fillStyle = "#4A5A63";
     ctx.font = "15px sans-serif";
     ctx.fillText("Subtotal", pad + 18, y);
     ctx.textAlign = "right";
+    ctx.fillText(formatCents(split.subtotalCents), width - pad - 18, y);
+    ctx.textAlign = "left";
+
+    if (isDelivery) {
+      y += 26;
+      ctx.fillStyle = "#4A5A63";
+      ctx.font = "15px sans-serif";
+      ctx.fillText("Cargo de delivery", pad + 18, y);
+      ctx.textAlign = "right";
+      ctx.fillText(formatCents(split.deliveryFeeCents), width - pad - 18, y);
+      ctx.textAlign = "left";
+    }
+
+    y += 26;
+    ctx.fillStyle = "#16323B";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText("TOTAL", pad + 18, y);
+    ctx.textAlign = "right";
     ctx.fillText(formatCents(split.totalCents), width - pad - 18, y);
     ctx.textAlign = "left";
 
-    y += 32;
+    y += 30;
     ctx.fillStyle = "#B42352";
-    ctx.font = "bold 19px sans-serif";
+    ctx.font = "bold 18px sans-serif";
     ctx.fillText("DEPÓSITO 50% (a pagar ahora)", pad + 18, y);
     ctx.textAlign = "right";
     ctx.fillText(formatCents(split.depositCents), width - pad - 18, y);
     ctx.textAlign = "left";
 
-    y += 28;
+    y += 26;
     ctx.fillStyle = "#16323B";
     ctx.font = "bold 15px sans-serif";
     ctx.fillText("SALDO 50% (al entregar)", pad + 18, y);

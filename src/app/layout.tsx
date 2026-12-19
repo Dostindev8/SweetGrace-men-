@@ -68,7 +68,6 @@ export default function RootLayout({
     url: SITE.siteUrl,
     image: `${SITE.siteUrl}${SITE.brand.ogImage}`,
     telephone: SITE.whatsappDisplay,
-    email: SITE.email,
     sameAs: [SITE.instagramUrl],
     address: {
       "@type": "PostalAddress",

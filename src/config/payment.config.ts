@@ -20,6 +20,12 @@ export type BankAccount = {
 export const DEPOSIT_RATE = 0.5;
 
 /**
+ * Flat delivery surcharge in Dominican pesos (RD$), applied only when
+ * the customer chooses Delivery. Pickup never includes this fee.
+ */
+export const DELIVERY_FEE = 300;
+
+/**
  * Minimum advance notice in calendar days for scheduled deliveries/pickups.
  * TODO: Confirmar con el negocio la anticipación mínima real de pedidos (en días).
  */
@@ -73,6 +79,11 @@ export const PAYMENT_COPY = {
     "Para confirmar tu encargo se requiere un depósito inicial del 50%. El saldo restante (50%) se completa el día de la entrega.",
   receiptInstruction: "Favor enviar comprobante al WhatsApp.",
   receiptInvoiceInstruction: "Favor enviar comprobante de pago por WhatsApp.",
+  sendProofWhatsApp: "Envía el comprobante por WhatsApp",
+  pickupLocationNotice:
+    "Te enviaremos la ubicación del local por WhatsApp una vez confirmado tu pedido",
+  pickupWhatsAppLine:
+    "Retiro en local: favor enviarme la ubicación por este medio",
   whatsappAttachmentNote:
     "WhatsApp no permite adjuntar imágenes automáticamente desde este enlace. Adjunta la foto o captura de tu comprobante en el chat justo después de enviar el mensaje.",
   thanks: "¡Gracias por tu pedido!",

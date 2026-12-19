@@ -1,13 +1,14 @@
 import { BUSINESS } from "@/config/business";
-import { CEDULA, type BankAccount } from "@/config/payment.config";
+import { CEDULA, PAYMENT_COPY, type BankAccount } from "@/config/payment.config";
 import { getFullProductTitle } from "@/data/catalog";
+import { getStoreMapsUrl } from "@/data/site";
 import { calculateCartTotal, resolveCartItems } from "@/lib/cart";
 import {
   formatDominicanPhoneDisplay,
   sanitizeText,
 } from "@/lib/checkout";
 import {
-  calculateDepositSplitCents,
+  calculateOrderTotalsCents,
   formatAmount,
   formatCents,
   pesosToCents,
@@ -79,65 +80,80 @@ export interface CheckoutOrderMessageInput {
 }
 
 /**
- * Builds the formatted WhatsApp message for the 4-step checkout with 50% deposit breakdown.
- * Keeps output within WHATSAPP_MAX_MESSAGE_LENGTH so wa.me URLs never truncate unexpectedly.
+ * Builds the formatted WhatsApp message for the 4-step checkout.
+ * Structure: pedido, cliente, productos, subtotal/delivery/total/depósito, banco, cierre.
  */
 export function buildCheckoutOrderMessage(input: CheckoutOrderMessageInput): string {
-  const totalCents = input.lines.reduce((acc, line) => acc + line.lineTotalCents, 0);
-  const split = calculateDepositSplitCents(totalCents);
+  const subtotalCents = input.lines.reduce((acc, line) => acc + line.lineTotalCents, 0);
+  const isDelivery = input.customer.deliveryMethod === "Delivery";
+  const totals = calculateOrderTotalsCents(subtotalCents, isDelivery);
 
   const customerName = sanitizeText(input.customer.fullName, 100);
   const phoneDisplay = formatDominicanPhoneDisplay(input.customer.phone);
   const email = sanitizeText(input.customer.email ?? "", 120);
   const address = sanitizeText(input.customer.address ?? "", 200);
+  const reference = sanitizeText(input.customer.reference ?? "", 160);
   const notes = sanitizeText(input.customer.notes ?? "", 300);
   const deliveryTime = sanitizeText(input.customer.deliveryTime, 40);
+  const methodLabel = isDelivery ? "Delivery" : "Retiro";
 
   const headerLines = [
-    "¡Hola Sweet Grace! 🌸 Quiero confirmar mi pedido:",
+    "Pedido Sweet Grace",
+    `Pedido: ${input.orderNumber}`,
     "",
-    `🧾 *Pedido:* ${input.orderNumber}`,
-    `👤 *Cliente:* ${customerName}`,
-    `📞 *Teléfono:* ${phoneDisplay}`,
+    `Cliente: ${customerName}`,
+    `Teléfono: ${phoneDisplay}`,
   ];
   if (email) {
-    headerLines.push(`✉️ *Correo:* ${email}`);
+    headerLines.push(`Correo: ${email}`);
   }
   headerLines.push(
-    `📅 *Entrega:* ${formatIsoToDdMmYyyy(input.customer.deliveryDate)} (${deliveryTime})`,
-    `📦 *Método:* ${input.customer.deliveryMethod}`
+    `Fecha y hora: ${formatIsoToDdMmYyyy(input.customer.deliveryDate)} · ${deliveryTime}`,
+    `Método: ${methodLabel}`
   );
-  if (input.customer.deliveryMethod === "Delivery" && address) {
-    headerLines.push(`📍 *Dirección:* ${address}`);
+  if (isDelivery && address) {
+    headerLines.push(`Dirección: ${address}`);
+    if (reference) {
+      headerLines.push(`Referencia: ${reference}`);
+    }
   }
-  headerLines.push("", "🧁 *Detalle del pedido:*");
+  if (!isDelivery) {
+    headerLines.push(PAYMENT_COPY.pickupWhatsAppLine);
+    headerLines.push(`Mapa del local: ${getStoreMapsUrl()}`);
+  }
+  headerLines.push("", "Productos:");
 
   const footerLines = [
     "",
-    `Subtotal: ${formatCents(split.totalCents)}`,
-    `💗 *Depósito inicial (50%): ${formatCents(split.depositCents)}*`,
-    `Saldo al entregar (50%): ${formatCents(split.balanceCents)}`,
-    "",
-    `🏦 *Banco elegido:* ${input.bank.name}`,
-    `Cuenta (${input.bank.accountType}): ${input.bank.accountNumber}`,
-    `Cédula: ${CEDULA}`,
+    `Subtotal: ${formatCents(totals.subtotalCents)}`,
   ];
-  if (notes) {
-    footerLines.push(`📝 *Notas:* ${notes}`);
+  if (isDelivery) {
+    footerLines.push(`Cargo de delivery: ${formatCents(totals.deliveryFeeCents)}`);
   }
-  footerLines.push("", "Adjunto mi comprobante de pago a continuación.");
+  footerLines.push(
+    `TOTAL: ${formatCents(totals.totalCents)}`,
+    `Depósito 50%: ${formatCents(totals.depositCents)}`,
+    `Resto contra entrega: ${formatCents(totals.balanceCents)}`,
+    "",
+    `Banco elegido: ${input.bank.name}`,
+    `Cuenta (${input.bank.accountType}): ${input.bank.accountNumber}`,
+    `Cédula: ${CEDULA}`
+  );
+  if (notes) {
+    footerLines.push(`Notas: ${notes}`);
+  }
+  footerLines.push("", "Adjunto comprobante a continuación.");
 
   const itemLines = input.lines.map(
-    (line, idx) =>
-      `${idx + 1}. ${line.quantity} × ${sanitizeText(line.title, 80)} (${sanitizeText(line.variantLabel, 40)}) — ${formatCents(line.lineTotalCents)}`
+    (line) =>
+      `${line.quantity} x ${sanitizeText(line.title, 80)} (${sanitizeText(line.variantLabel, 40)}) = ${formatCents(line.lineTotalCents)}`
   );
 
   let full = [...headerLines, ...itemLines, ...footerLines].join("\n");
   if (full.length > WHATSAPP_MAX_MESSAGE_LENGTH) {
-    // Compact item lines if an unusually huge order exceeds the limit
     const compact = input.lines.map(
-      (line, idx) =>
-        `${idx + 1}. ${line.quantity}× ${sanitizeText(line.title, 40)} — ${formatCents(line.lineTotalCents)}`
+      (line) =>
+        `${line.quantity} x ${sanitizeText(line.title, 40)} = ${formatCents(line.lineTotalCents)}`
     );
     full = [...headerLines, ...compact, ...footerLines].join("\n");
   }

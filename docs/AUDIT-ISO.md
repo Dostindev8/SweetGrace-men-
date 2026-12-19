@@ -17,7 +17,7 @@ Cierre mockups: intro + home (Todos/iconos/trust) + footer rico · evidencia Vit
 | ISO/IEC 27001/27002 | Secretos fuera de git · CSP · headers | ✅ next.config CSP + vercel.json | `npm audit`: postcss vía Next 15 (no migrar a Next 16 sin pedido) |
 | ISO 9241-11 / 9241-210 | Eficacia pedido WhatsApp | ✅ | Formulario + wa.me encodeURIComponent |
 | ISO/IEC 40500 WCAG 2.2 AA | Teclado, alt, reduced-motion, 44px | ✅ E2E Tab + intro reduced | Lighthouse en prod |
-| Privacidad | Sin cookies de tracking; pedido vía WA | ✅ | Solo Instagram + WhatsApp + correo |
+| Privacidad | Sin cookies de tracking; pedido vía WA | ✅ | Solo Instagram + WhatsApp |
 
 ## Hallazgos residuales
 
@@ -26,5 +26,5 @@ Cierre mockups: intro + home (Todos/iconos/trust) + footer rico · evidencia Vit
 | Medio | `npm audit` postcss en Next 15 | Aceptado: fix fuerza Next 16 |
 | — | Facebook/TikTok | Fuera de alcance: no van en el proyecto |
 | Bajo | Nota asterisco Pecan Pie | `nota: ""` · pendiente dueña |
-| Info | Correo mockup OCR vs código | Se mantiene `graceestepan.tm@gmail.com` | Confirmar con dueña |
+| Info | Correo del negocio | Eliminado del menú, footer, contacto y metadatos | El campo opcional del cliente en checkout se mantiene |
 | Info | Trust bar activada (mockup) | `showTrustClaims: true` | Revisar si el negocio garantiza entrega rápida |

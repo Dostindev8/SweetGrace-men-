@@ -1,4 +1,4 @@
-import { Mail, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { SITE } from "@/data/site";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
@@ -22,7 +22,7 @@ export function ContactSection() {
         </p>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mx-auto mt-6 max-w-xl">
         <a
           href={buildGenericInquiryUrl()}
           target="_blank"
@@ -40,24 +40,6 @@ export function ContactSection() {
             </span>
             <span className="mt-1 block text-lg font-extrabold text-[var(--tinta)]">
               {SITE.whatsappDisplay}
-            </span>
-          </span>
-        </a>
-
-        <a
-          href={`mailto:${SITE.email}`}
-          aria-label={`Correo ${SITE.email}`}
-          className="sg-card flex min-h-[88px] items-center gap-4 border border-[var(--rosa)]/15 p-5 transition hover:border-[var(--rosa)]/40"
-        >
-          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white">
-            <Mail className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <span className="text-left">
-            <span className="text-xs font-extrabold tracking-wide text-[var(--rosa-texto)] uppercase">
-              Correo
-            </span>
-            <span className="mt-1 block break-all text-base font-extrabold text-[var(--tinta)] sm:text-lg">
-              {SITE.email}
             </span>
           </span>
         </a>

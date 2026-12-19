@@ -198,6 +198,12 @@ export function createCheckoutStep1Schema(
         .max(200, "La dirección no puede superar los 200 caracteres.")
         .optional()
         .default(""),
+      reference: z
+        .string()
+        .trim()
+        .max(160, "La referencia no puede superar los 160 caracteres.")
+        .optional()
+        .default(""),
       notes: z
         .string()
         .trim()
