@@ -8,7 +8,6 @@ export const BUSINESS = {
   owner: SITE.owner,
   whatsappE164: SITE.whatsappE164,
   whatsappDisplay: SITE.whatsappDisplay,
-  email: SITE.email,
   instagramHandle: SITE.instagramHandle,
   instagramUrl: SITE.instagramUrl,
   instagramDm: SITE.instagramDm,

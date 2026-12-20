@@ -6,7 +6,6 @@ import {
   ChefHat,
   Heart,
   Home,
-  Mail,
   MapPin,
   Package,
   Phone,
@@ -126,17 +125,6 @@ export function Footer({ onOpenReview }: FooterProps) {
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0 text-[var(--rosa-texto)]" />
                 <span className="truncate">{SITE.whatsappDisplay}</span>
-              </a>
-              <a
-                href={`mailto:${SITE.email}`}
-                aria-label={`Correo ${SITE.email}`}
-                className="inline-flex min-h-[44px] w-full max-w-xs items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[var(--tinta)] shadow-sm transition hover:shadow-md"
-              >
-                <Mail
-                  className="h-4 w-4 shrink-0 text-[var(--rosa-texto)]"
-                  aria-hidden="true"
-                />
-                <span className="truncate">{SITE.email}</span>
               </a>
               <p className="inline-flex w-full max-w-xs items-start gap-2 rounded-2xl bg-white/80 px-4 py-2.5 text-left text-xs font-semibold text-[var(--tinta)]/85 shadow-sm">
                 <MapPin
