@@ -325,3 +325,55 @@ html:not(.sg-intro-skip) body:has(.sg-intro-overlay) {
     pointer-events: none;
   }
 }
+
+@keyframes sgCartFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sgCartSheetIn {
+  from {
+    transform: translateY(18px);
+    opacity: 0.96;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sgCartPanelIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0.96;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.sg-cart-backdrop-in {
+  animation: sgCartFadeIn 240ms ease-out;
+}
+
+.sg-cart-panel-in {
+  animation: sgCartSheetIn 260ms ease-out;
+}
+
+@media (min-width: 768px) {
+  .sg-cart-panel-in {
+    animation-name: sgCartPanelIn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-cart-backdrop-in,
+  .sg-cart-panel-in {
+    animation: none;
+  }
+}

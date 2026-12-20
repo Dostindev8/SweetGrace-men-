@@ -1,7 +1,13 @@
+"use client";
+
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { buildGenericInquiryUrl } from "@/lib/whatsapp";
+import { useCartStore } from "@/store/cart";
 
 export function WhatsAppFab() {
+  const isDrawerOpen = useCartStore((s) => s.isDrawerOpen);
+  if (isDrawerOpen) return null;
+
   return (
     <a
       href={buildGenericInquiryUrl()}

@@ -52,6 +52,7 @@ export function MenuExperience() {
   const [menuReady, setMenuReady] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const cartTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const cartFabRef = useRef<HTMLButtonElement | null>(null);
 
   const hydrate = useCartStore((s) => s.hydrate);
   const toast = useCartStore((s) => s.toast);
@@ -398,10 +399,10 @@ export function MenuExperience() {
       <Footer onOpenReview={() => setReviewOpen(true)} />
 
       <CartDrawer
-        returnFocusRef={cartTriggerRef}
+        returnFocusRef={cartFabRef}
         onOpenReview={() => setReviewOpen(true)}
       />
-      <CartButton />
+      <CartButton ref={cartFabRef} />
       <WhatsAppFab />
 
       <ReviewModal open={reviewOpen} onClose={() => setReviewOpen(false)} />
