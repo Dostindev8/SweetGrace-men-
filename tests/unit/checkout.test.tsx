@@ -10,6 +10,7 @@ import { getGoogleReviewUrl } from "@/config/reviews.config";
 import {
   formatDominicanPhoneDisplay,
   generateOrderNumber,
+  maskDominicanPhoneInput,
   normalizeDominicanPhone,
   sanitizeText,
 } from "@/lib/checkout";
@@ -25,6 +26,12 @@ import {
 import { BankPaymentCards } from "@/components/CheckoutStepper";
 
 describe("checkout helpers & validation", () => {
+  it("aplica máscara en vivo al teléfono dominicano", () => {
+    expect(maskDominicanPhoneInput("8095551234")).toBe("(809) 555-1234");
+    expect(maskDominicanPhoneInput("18297557737")).toBe("(829) 755-7737");
+    expect(maskDominicanPhoneInput("849")).toBe("(849)");
+  });
+
   it("normaliza teléfonos dominicanos válidos (809/829/849)", () => {
     expect(normalizeDominicanPhone("8095551234")).toBe("18095551234");
     expect(normalizeDominicanPhone("(829) 755-7737")).toBe("18297557737");
@@ -128,6 +135,7 @@ describe("checkout helpers & validation", () => {
         deliveryTime: "2:00 PM",
         deliveryMethod: "Retiro",
         address: "",
+        reference: "",
         notes: "¿Con cinta? #1 = ¡Sí! 🎂",
       },
       lines: [
@@ -145,17 +153,58 @@ describe("checkout helpers & validation", () => {
     expect(msg.length).toBeLessThanOrEqual(WHATSAPP_MAX_MESSAGE_LENGTH);
     expect(msg).toContain("SG-20261217-ABCD");
     expect(msg).toContain("José Núñez & Cía");
+    expect(msg).toContain("Pedido Sweet Grace");
     expect(msg).toContain("RD$ 1,500.01");
-    expect(msg).toContain("Depósito inicial (50%): RD$ 750.01");
-    expect(msg).toContain("Saldo al entregar (50%): RD$ 750.00");
+    expect(msg).toContain("Depósito 50%: RD$ 750.01");
+    expect(msg).toContain("Resto contra entrega: RD$ 750.00");
+    expect(msg).toContain("Retiro en local: favor enviarme la ubicación por este medio");
     expect(msg).toContain(bank.name);
     expect(msg).toContain(bank.accountNumber);
     expect(msg).toContain(CEDULA);
-    expect(msg).toContain("Adjunto mi comprobante de pago a continuación.");
+    expect(msg).toContain("Adjunto comprobante a continuación.");
+    expect(msg).not.toMatch(/@gmail\.com/i);
 
     const url = buildWhatsAppUrl(msg);
     expect(url.startsWith("https://wa.me/18297557737?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1] ?? "")).toBe(msg);
+  });
+
+  it("incluye cargo de delivery y dirección en el mensaje de WhatsApp", () => {
+    const bank = BANK_ACCOUNTS[1]!;
+    const msg = buildCheckoutOrderMessage({
+      orderNumber: "SG-20261221-WXYZ",
+      customer: {
+        fullName: "María Rodríguez",
+        phone: "18295551234",
+        email: "",
+        deliveryDate: "2026-12-21",
+        deliveryTime: "3:00 PM",
+        deliveryMethod: "Delivery",
+        address: "Calle Duarte 12",
+        reference: "Portón blanco",
+        notes: "",
+      },
+      lines: [
+        {
+          quantity: 1,
+          title: "Cheesecake Oreo",
+          variantLabel: "Media docena",
+          unitPriceCents: 90000,
+          lineTotalCents: 90000,
+        },
+      ],
+      bank,
+    });
+
+    expect(msg).toContain("Método: Delivery");
+    expect(msg).toContain("Dirección: Calle Duarte 12");
+    expect(msg).toContain("Referencia: Portón blanco");
+    expect(msg).toContain("Cargo de delivery: RD$ 300.00");
+    expect(msg).toContain("TOTAL: RD$ 1,200.00");
+    expect(msg).toContain("Depósito 50%: RD$ 600.00");
+    expect(msg).toContain("Resto contra entrega: RD$ 600.00");
+    expect(msg).toContain("Banco BHD");
+    expect(msg).not.toContain("Retiro en local: favor enviarme la ubicación por este medio");
   });
 
   it("mantiene el mismo destino de reseña en Google sin gating", () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { DELIVERY_FEE, DEPOSIT_RATE } from "@/config/payment.config";
 import {
   calculateDepositSplitCents,
+  calculateOrderTotalsCents,
   formatCents,
   formatMoney,
   parseMoney,
@@ -63,6 +65,35 @@ describe("money utils", () => {
       depositCents: 0,
       balanceCents: 0,
     });
+  });
+
+  it("suma DELIVERY_FEE solo en Delivery y calcula el 50% sobre el TOTAL final", () => {
+    expect(DELIVERY_FEE).toBe(300);
+    expect(DEPOSIT_RATE).toBe(0.5);
+
+    const pickup = calculateOrderTotalsCents(270000, false);
+    expect(pickup).toEqual({
+      subtotalCents: 270000,
+      deliveryFeeCents: 0,
+      totalCents: 270000,
+      depositCents: 135000,
+      balanceCents: 135000,
+    });
+
+    const delivery = calculateOrderTotalsCents(270000, true);
+    expect(delivery.deliveryFeeCents).toBe(30000);
+    expect(delivery.totalCents).toBe(300000);
+    expect(delivery.depositCents).toBe(150000);
+    expect(delivery.balanceCents).toBe(150000);
+    expect(formatCents(delivery.deliveryFeeCents)).toBe("RD$ 300.00");
+
+    const odd = calculateOrderTotalsCents(101, true);
+    expect(odd.totalCents).toBe(30101);
+    expect(odd.depositCents + odd.balanceCents).toBe(odd.totalCents);
+
+    const empty = calculateOrderTotalsCents(0, false);
+    expect(empty.totalCents).toBe(0);
+    expect(empty.depositCents).toBe(0);
   });
 
   it("parsea montos válidos y devuelve null ante entradas inválidas", () => {

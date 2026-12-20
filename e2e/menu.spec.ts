@@ -69,6 +69,8 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     await expect(page.getByTestId("checkout-step-2")).toBeVisible();
     await expect(page.getByTestId("summary-deposit")).toHaveText("RD$ 1,350.00");
     await expect(page.getByTestId("summary-balance")).toHaveText("RD$ 1,350.00");
+    await expect(page.getByTestId("checkout-next-3")).toBeDisabled();
+    await page.getByTestId("summary-confirm-checkbox").check();
     await page.screenshot({ path: "docs/screenshots/checkout-step2-375.png" });
     await page.getByTestId("checkout-next-3").click();
 
@@ -93,10 +95,12 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     const decoded = decodeURIComponent(waHref!.split("?text=")[1] ?? "");
     expect(decoded).toContain(orderNum!);
     expect(decoded).toContain("María López");
-    expect(decoded).toContain("Depósito inicial (50%): RD$ 1,350.00");
+    expect(decoded).toContain("Depósito 50%: RD$ 1,350.00");
+    expect(decoded).toContain("Retiro en local: favor enviarme la ubicación por este medio");
     expect(decoded).toContain("Banco BHD");
     expect(decoded).toContain("06216020055");
-    expect(decoded).toContain("Adjunto mi comprobante de pago a continuación.");
+    expect(decoded).toContain("Adjunto comprobante a continuación.");
+    await expect(page.getByTestId("pickup-location-notice")).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });
@@ -166,6 +170,77 @@ test.describe("Sweet Grace — Flujos E2E", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("Carrito flotante: abrir, cerrar, reabrir, checkout y volver", async ({
+    page,
+  }) => {
+    await dismissIntro(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    await page.getByRole("tab", { name: "Brownies" }).click();
+    const browniesCard = page.getByTestId("product-card-brownies");
+    await browniesCard.getByRole("radio", { name: /Media docena/i }).click();
+    await browniesCard.getByRole("button", { name: /Agregar/i }).click();
+
+    const fab = page.getByTestId("cart-fab");
+    await expect(fab).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 640));
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+
+    await fab.click();
+    const drawer = page.getByTestId("cart-drawer");
+    await expect(drawer).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Cerrar carrito" }).click();
+    await expect(drawer).toBeHidden();
+    await page.waitForFunction(
+      (expected) => Math.abs(window.scrollY - expected) < 8,
+      scrollBefore
+    );
+    const scrollAfterClose = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollAfterClose - scrollBefore)).toBeLessThan(8);
+
+    await fab.click();
+    await expect(drawer).toBeVisible();
+    await page.getByTestId("start-checkout-btn").click();
+    await expect(page.getByTestId("checkout-step-1")).toBeVisible();
+    await page.getByRole("button", { name: /Volver/i }).click();
+    await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();
+    await page.getByRole("button", { name: "Seguir comprando" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(fab).toBeVisible();
+  });
+
+  test("Delivery suma RD$300 y lo retira al volver a Retiro", async ({ page }) => {
+    await dismissIntro(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    await page.getByRole("tab", { name: "Cheesecakes" }).click();
+    const oreoCard = page.getByTestId("product-card-cheesecake-oreo");
+    await oreoCard.getByRole("radio", { name: /Media docena/i }).click();
+    await oreoCard.getByRole("button", { name: /Agregar/i }).click();
+    await oreoCard.getByRole("button", { name: /Agregar/i }).click();
+    await oreoCard.getByRole("button", { name: /Agregar/i }).click();
+
+    await page.getByRole("button", { name: /Abrir carrito/i }).click();
+    await page.getByTestId("start-checkout-btn").click();
+    await page.getByLabel(/Nombre completo/i).fill("María López");
+    await page.getByLabel(/Teléfono/i).fill("(809) 555-1234");
+    await page.getByTestId("checkout-step-1").getByText("Delivery", { exact: true }).click();
+    await expect(page.getByTestId("checkout-sticky-total")).toHaveText("RD$ 3,000.00");
+    await page.getByLabel(/Dirección de entrega/i).fill("Calle Duarte 12, Santo Domingo");
+    await page.getByTestId("checkout-next-2").click();
+    await expect(page.getByTestId("checkout-step-2")).toBeVisible();
+    await expect(page.getByText("Cargo de delivery", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("summary-deposit")).toHaveText("RD$ 1,500.00");
+
+    await page.getByRole("button", { name: "Editar" }).click();
+    await page.getByTestId("checkout-step-1").getByText("Retiro en local", { exact: true }).click();
+    await expect(page.getByTestId("checkout-sticky-total")).toHaveText("RD$ 2,700.00");
+  });
+
   test("Sin scroll horizontal en breakpoints de producción", async ({ page }) => {
     const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1536];
     await dismissIntro(page);
@@ -178,5 +253,12 @@ test.describe("Sweet Grace — Flujos E2E", () => {
       );
       expect(overflow, `overflow at ${width}px`).toBe(false);
     }
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto("/");
+    const landscapeOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(landscapeOverflow, "overflow at landscape 844x390").toBe(false);
   });
 });
