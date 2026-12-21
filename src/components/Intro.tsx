@@ -281,7 +281,7 @@ export function Intro() {
         </div>
 
         <p className="font-script overflow-visible px-2 text-[clamp(1.75rem,6.5svh,3.25rem)] leading-[1.2] font-bold text-[var(--teal-oscuro)] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)]">
-          Endulza tus momentos
+          Sweet Grace
         </p>
 
         <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 overflow-visible text-[0.9rem] leading-snug font-bold text-[var(--teal-oscuro)] sm:mt-1.5 sm:text-base">

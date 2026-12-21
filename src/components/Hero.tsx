@@ -43,17 +43,14 @@ export function Hero() {
             </span>
           </div>
 
-          <h1 className="font-sans text-4xl leading-[1.06] font-extrabold text-[var(--teal-oscuro)] sm:text-5xl lg:text-6xl">
-            Endulza tus
-            <span className="mt-1 flex items-center justify-center gap-2 md:justify-start">
-              <span className="font-script text-5xl font-bold text-[var(--rosa-texto)] sm:text-6xl lg:text-7xl">
-                momentos
-              </span>
-              <Heart
-                className="h-6 w-6 fill-[var(--rosa)] text-[var(--rosa-texto)] sm:h-7 sm:w-7"
-                aria-hidden="true"
-              />
+          <h1 className="flex items-center justify-center gap-2 leading-[1.1] md:justify-start">
+            <span className="font-script text-[clamp(2.75rem,15vw,5.5rem)] font-bold text-[var(--rosa-texto)]">
+              Sweet Grace
             </span>
+            <Heart
+              className="h-6 w-6 shrink-0 fill-[var(--rosa)] text-[var(--rosa-texto)] sm:h-8 sm:w-8"
+              aria-hidden="true"
+            />
           </h1>
 
           <p className="mt-3 text-base font-bold text-[var(--tinta)]/80 sm:text-lg">
