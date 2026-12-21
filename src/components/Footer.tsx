@@ -69,7 +69,7 @@ export function Footer({ onOpenReview }: FooterProps) {
               <span className="relative block h-[72px] w-[72px] md:h-24 md:w-24">
                 <Image
                   src={SITE.intro.emblemSrc}
-                  alt="Logo de Sweet Grace, postres hechos para endulzar momentos"
+                  alt="Logo de Sweet Grace"
                   fill
                   quality={95}
                   sizes="(max-width: 768px) 72px, 96px"
@@ -78,9 +78,6 @@ export function Footer({ onOpenReview }: FooterProps) {
               </span>
             </button>
             <p className="text-sm font-extrabold text-[var(--tinta)]">{SITE.name}</p>
-            <p className="text-xs font-semibold tracking-wide text-[var(--tinta)]/70 uppercase">
-              {SITE.tagline}
-            </p>
             <p className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--teal-oscuro)]">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
               {GOOGLE_REPUTATION.label}

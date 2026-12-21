@@ -79,7 +79,9 @@ test.describe("Sweet Grace — Catálogo completo", () => {
     const html = await page.content();
     expect(html).not.toContain(OLD_TITLE);
     expect(html).not.toContain(OLD_NUMBER);
-    await expect(page.getByText("Postres hechos para endulzar momentos").first()).toBeVisible();
+    // La frase decorativa fue retirada del home (hero, intro y footer).
+    await expect(page.getByText("Postres hechos para endulzar momentos")).toHaveCount(0);
+    expect(await page.locator("body").innerText()).not.toMatch(/endulzar momentos/i);
   });
 
   test("Caso A: agregar, cambiar cantidad, quitar, cerrar/reabrir carrito, 4 pasos y WhatsApp = factura", async ({

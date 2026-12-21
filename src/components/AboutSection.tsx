@@ -21,7 +21,7 @@ export function AboutSection() {
           <div className="flex h-44 w-44 items-center justify-center rounded-full border-4 border-[var(--rosa)] bg-[var(--rosa-suave-bg)] p-2 shadow-[0_12px_28px_rgba(214,62,111,0.2)] sm:h-52 sm:w-52">
             <Image
               src={SITE.intro.emblemSrc}
-              alt={`${SITE.businessName} — ${SITE.tagline}`}
+              alt={SITE.businessName}
               width={200}
               height={200}
               className="h-full w-full rounded-full object-contain"

@@ -1,6 +1,6 @@
 # Sweet Grace SDQ — Menú Digital & Pedidos
 
-Menú digital estático, accesible y verificado para **Sweet Grace SDQ | Postres & Recetas Tradicionales** (*"Postres hechos para endulzar momentos"*), con carrito persistente, flujo de compra en 4 pasos con política del **50% de depósito**, factura descargable y cierre directo por WhatsApp.
+Menú digital estático, accesible y verificado para **Sweet Grace SDQ | Postres & Recetas Tradicionales**, con carrito persistente, flujo de compra en 4 pasos con política del **50% de depósito**, factura descargable y cierre directo por WhatsApp.
 
 ## Stack Técnico
 

@@ -53,14 +53,10 @@ export function Hero() {
             />
           </h1>
 
-          <p className="mt-3 text-base font-bold text-[var(--tinta)]/80 sm:text-lg">
-            {SITE.tagline}
-          </p>
-
           {/* Service chips */}
           <ul
             aria-label="Información del servicio"
-            className="mt-4 flex flex-wrap items-center justify-center gap-2 md:justify-start"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2 md:justify-start"
           >
             <li className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[var(--teal-oscuro)] shadow-sm ring-1 ring-[var(--rosa)]/20">
               <Sparkles className="h-3.5 w-3.5 text-[var(--rosa-texto)]" aria-hidden="true" />
