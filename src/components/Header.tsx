@@ -93,10 +93,12 @@ export function Header({ cartTriggerRef }: HeaderProps) {
             ref={cartTriggerRef}
             type="button"
             onClick={openDrawer}
-            aria-label={`Abrir carrito (${count} ${count === 1 ? "producto" : "productos"})`}
             className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--rosa-cta)] text-white shadow-sm transition hover:bg-[var(--rosa-fuerte)] sm:h-12 sm:w-12"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+            <span className="sr-only">
+              Abrir carrito, {count} {count === 1 ? "producto" : "productos"}
+            </span>
             <span
               aria-live="polite"
               data-testid="header-cart-count"

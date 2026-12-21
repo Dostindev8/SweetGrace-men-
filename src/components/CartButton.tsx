@@ -26,7 +26,6 @@ export const CartButton = forwardRef<HTMLButtonElement>(function CartButton(
       type="button"
       onClick={openDrawer}
       data-testid="cart-fab"
-      aria-label={`Tu carrito, ${count} ${count === 1 ? "producto" : "productos"}, total ${formatMoney(total)}`}
       aria-hidden={isDrawerOpen || undefined}
       tabIndex={isDrawerOpen ? -1 : 0}
       className={`fixed left-4 z-30 inline-flex min-h-[48px] max-w-[calc(100vw-6.5rem)] items-center gap-2 rounded-full bg-[var(--rosa-cta)] px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-[var(--rosa-fuerte)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rosa-fuerte)] ${
@@ -46,7 +45,10 @@ export const CartButton = forwardRef<HTMLButtonElement>(function CartButton(
         </span>
       </span>
       <span className="truncate">Tu carrito</span>
-      <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs">
+      <span className="sr-only">
+        , {count} {count === 1 ? "producto" : "productos"}, total
+      </span>
+      <span className="shrink-0 rounded-full bg-black/15 px-2.5 py-0.5 text-xs">
         {formatMoney(total)}
       </span>
     </button>

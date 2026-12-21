@@ -40,7 +40,7 @@ export function VariantPicker({
             }`}
           >
             <span>{variant.label}</span>
-            <span className="opacity-80">{formatMoney(variant.price)}</span>
+            <span>{formatMoney(variant.price)}</span>
           </button>
         );
       })}

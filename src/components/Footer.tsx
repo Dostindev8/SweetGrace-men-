@@ -185,7 +185,7 @@ export function Footer({ onOpenReview }: FooterProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Visitar Logic Code Spot Software Solutions"
-              className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex items-center gap-2 rounded-lg bg-black/10 px-3 py-2 transition hover:bg-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span className="relative inline-block h-11 w-[3.25rem]">
                 <Image
@@ -199,7 +199,7 @@ export function Footer({ onOpenReview }: FooterProps) {
               <span className="font-extrabold">{SITE.logicCodeSpot.name}</span>
             </a>
           </p>
-          <p className="text-center text-xs font-semibold opacity-95">
+          <p className="text-center text-xs font-semibold">
             © <span suppressHydrationWarning>{currentYear}</span> {SITE.name}. Todos los
             derechos reservados.
           </p>
