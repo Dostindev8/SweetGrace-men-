@@ -262,7 +262,7 @@ export function CartDrawer({ returnFocusRef, onOpenReview }: CartDrawerProps) {
                   <ul className="space-y-3" aria-label="Productos en el carrito">
                     {resolvedItems.map((item) => {
                       const title = getFullProductTitle(item.product);
-                      const image = getProductImage(item.productId, item.product.category);
+                      const image = item.product.image ?? getProductImage(item.productId);
                       return (
                         <li
                           key={`${item.productId}-${item.variantId}`}
@@ -275,7 +275,7 @@ export function CartDrawer({ returnFocusRef, onOpenReview }: CartDrawerProps) {
                                 alt=""
                                 width={56}
                                 height={56}
-                                className="h-14 w-14 object-contain"
+                                className={`h-14 w-14 ${image.fit === "contain" ? "object-contain" : "object-cover"}`}
                               />
                             </span>
                             <div className="min-w-0 flex-1">
