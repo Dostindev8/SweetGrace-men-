@@ -1,3 +1,5 @@
+import { HERO_IMAGE, PRODUCT_IMAGES, type ProductImageAsset } from "@/data/product-images";
+
 export type VariantLabel =
   | "Media docena"
   | "Docena"
@@ -19,14 +21,25 @@ export type CategoryId =
   | "flanes"
   | "galletas";
 
-export type Product = {
+/** Campos que se editan a mano en CATALOG_SOURCE (ver GUIA-DUEÑA.md). */
+export type ProductSource = {
+  /** Estable: nunca cambiar (los carritos guardados y WhatsApp dependen de él). */
   id: string;
   name: string;
   category: CategoryId;
+  /** Producto de temporada: muestra etiqueta "Temporada". */
   seasonal?: boolean;
+  /** false = se oculta del menú y del carrito (p. ej. fuera de temporada). Por defecto true. */
+  available?: boolean;
   /** Empty string = pending confirmation; never invent copy */
   nota?: string;
   variants: Variant[];
+};
+
+/** Producto completo: imagen (product-images.ts) y disponibilidad ya resueltas. */
+export type Product = Omit<ProductSource, "available"> & {
+  available: boolean;
+  image: ProductImageAsset;
 };
 
 export type CategoryMeta = {
@@ -82,7 +95,8 @@ export const CATEGORIES: readonly CategoryMeta[] = [
   },
 ] as const;
 
-export const CATALOG: readonly Product[] = [
+/** Lista oficial (27 productos · 58 precios, RD$). Para precios/productos ver GUIA-DUEÑA.md. */
+const CATALOG_SOURCE: readonly ProductSource[] = [
   // 4.1 CHEESECAKES
   {
     id: "cheesecake-tradicional",
@@ -332,7 +346,22 @@ export const CATALOG: readonly Product[] = [
     category: "galletas",
     variants: [{ id: "docena", label: "Docena", price: 450 }],
   },
-] as const;
+];
+
+/**
+ * Catálogo único: menú, carrito, factura y WhatsApp leen de aquí.
+ * Los productos con `available: false` se excluyen por completo.
+ */
+export const CATALOG: readonly Product[] = CATALOG_SOURCE.filter(
+  (product) => product.available !== false
+).map((product) => ({
+  ...product,
+  available: true,
+  image: PRODUCT_IMAGES[product.id] ?? HERO_IMAGE,
+}));
+
+/** Todo el catálogo oficial, incluidos productos ocultos (solo para auditoría/tests). */
+export const FULL_CATALOG_SOURCE: readonly ProductSource[] = CATALOG_SOURCE;
 
 export type ChristmasInquiryItem = {
   id: string;

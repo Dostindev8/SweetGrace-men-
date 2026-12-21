@@ -50,3 +50,9 @@ npm run test:e2e       # Playwright E2E (requiere build previo)
 - **Carrito fail-closed**: los totales **nunca** se leen desde `localStorage`; siempre se recalculan contra `src/data/catalog.ts`. Si un dato guardado está corrupto, se limpia automáticamente.
 - **Comprobante en WhatsApp**: `wa.me` no permite adjuntar imágenes automáticamente desde el enlace. El cliente envía el mensaje prellenado y luego adjunta la foto de su comprobante en el chat.
 - **Capturas de verificación**: se generan en `docs/screenshots/` al ejecutar `npm run test:e2e`.
+
+## Catálogo e imágenes
+
+- Catálogo único (27 productos · 58 precios): `src/data/catalog.ts`. Guía para la dueña: [GUIA-DUEÑA.md](GUIA-DUEÑA.md).
+- Estado de cada foto (real / generada): [IMAGENES.md](IMAGENES.md).
+- CI (GitHub Actions): lint, typecheck, tests unitarios, build y e2e en `.github/workflows/ci.yml`.

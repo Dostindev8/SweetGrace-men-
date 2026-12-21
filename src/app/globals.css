@@ -8,12 +8,12 @@
 
   /* Brand palette derived from official Sweet Grace logo */
   --rosa: #EA769D;
-  --rosa-fuerte: #D93B6E;
-  --rosa-cta: #D63E6F;
+  --rosa-fuerte: #C73663;
+  --rosa-cta: #CF3A69;
   --rosa-texto: #B42352;
   --rosa-suave: #FDD2DF;
   --rosa-suave-bg: #FFF5F8;
-  --rosa-footer: #D63E6F;
+  --rosa-footer: #CF3A69;
   --rosa-fondo: #FDE4EC;
   --fondo-pagina: #FFF8FB;
   --menta: #AFE8CE;
@@ -218,8 +218,8 @@ section[id] {
     -45deg,
     #ea769d,
     #ea769d 8px,
-    #d63e6f 8px,
-    #d63e6f 16px
+    #cf3a69 8px,
+    #cf3a69 16px
   );
   transition: transform 180ms var(--ease-spring);
 }

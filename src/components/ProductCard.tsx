@@ -40,7 +40,7 @@ export function ProductCard({ product }: ProductCardProps) {
   if (!activeVariant) return null;
 
   const fullTitle = getFullProductTitle(product);
-  const image = getProductImage(product.id, product.category);
+  const image = product.image ?? getProductImage(product.id);
   const showVariantPicker = product.variants.length > 1;
 
   const handleAdd = () => {
@@ -56,14 +56,16 @@ export function ProductCard({ product }: ProductCardProps) {
       data-testid={`product-card-${product.id}`}
       className="sg-card flex h-full flex-col overflow-hidden border border-[var(--rosa)]/12 p-3 sm:p-4"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-transparent">
-        <div className="relative h-full w-full p-3 sm:p-4">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FBEDEA]">
+        <div
+          className={`relative h-full w-full ${image.fit === "contain" ? "p-3 sm:p-4" : ""}`}
+        >
           <Image
             src={image.src}
             alt={image.alt}
             fill
             sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
-            className="object-contain"
+            className={image.fit === "contain" ? "object-contain" : "object-cover"}
             loading="lazy"
             decoding="async"
           />

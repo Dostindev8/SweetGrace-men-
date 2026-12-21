@@ -54,10 +54,10 @@ describe("WhatsApp order builder", () => {
     expect(message).toContain("💰 *Total: RD$2,400*");
   });
 
-  it("construye URL oficial wa.me/18297557737 con acentos y emojis codificados", () => {
+  it("construye URL oficial wa.me/18295486906 con acentos y emojis codificados", () => {
     const message = "🌸 Pedido de María — RD$1,200";
     const url = buildWhatsAppUrl(message);
-    expect(url.startsWith("https://wa.me/18297557737?text=")).toBe(true);
+    expect(url.startsWith("https://wa.me/18295486906?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1] ?? "")).toBe(message);
   });
 });

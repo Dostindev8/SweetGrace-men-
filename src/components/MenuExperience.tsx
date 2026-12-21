@@ -111,7 +111,7 @@ export function MenuExperience() {
 
     let products =
       selectedCategory === "todos"
-        ? CATALOG.filter((product) => featuredSet.has(product.id))
+        ? [...CATALOG]
         : CATALOG.filter((product) => product.category === selectedCategory);
 
     if (query) {
@@ -159,7 +159,7 @@ export function MenuExperience() {
                 Nuestro Menú
               </h2>
               <p className="mt-1 text-sm font-semibold text-[var(--tinta)]/75">
-                Postres con fotos reales · precios en RD$. Elige presentación y
+                Postres hechos por encargo · precios en RD$. Elige presentación y
                 agrega al carrito.
               </p>
             </div>
@@ -262,7 +262,7 @@ export function MenuExperience() {
                     }}
                     className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--rosa-cta)] px-5 py-2 text-sm font-bold text-white"
                   >
-                    Ver destacados
+                    Ver todo el menú
                   </button>
                 </div>
               ) : (

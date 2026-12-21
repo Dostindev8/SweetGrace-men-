@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import {
+  Cake,
   CakeSlice,
   Cookie,
   CupSoda,
@@ -18,7 +19,7 @@ type CategoryTabsProps = {
   onSelect: (category: CategoryFilter) => void;
 };
 
-/** Mockup home: Todos + categorías con iconos (sin Bizcochos en pills) */
+/** Todos + las 6 categorías del catálogo oficial (Bizcochos incluido para que sus 6 productos sean navegables). */
 const TABS: {
   id: CategoryFilter;
   label: string;
@@ -43,6 +44,11 @@ const TABS: {
     id: "otros-postres",
     label: "Otros Postres",
     icon: <CupSoda className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    id: "bizcochos",
+    label: "Bizcochos",
+    icon: <Cake className="h-4 w-4" aria-hidden="true" />,
   },
   {
     id: "flanes",

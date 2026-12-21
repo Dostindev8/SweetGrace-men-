@@ -13,38 +13,43 @@
     "test:e2e": "playwright test",
     "verify:images": "node scripts/verify-images.mjs",
     "verify:assets": "node scripts/verify-assets.mjs",
-    "optimize:images": "node scripts/crop-product-assets.mjs"
+    "optimize:images": "node scripts/crop-product-assets.mjs",
+    "process:catalog-images": "node scripts/process-catalog-images.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dancing-script": "^5.3.1",
-    "@fontsource-variable/nunito": "^5.3.1",
-    "@fontsource-variable/playfair-display": "^5.3.1",
-    "lucide-react": "^1.90.0",
+    "@fontsource-variable/dancing-script": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/playfair-display": "5.3.1",
+    "lucide-react": "1.90.0",
     "next": "15.5.29",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.1",
-    "@playwright/test": "^1.59.0",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "@vitejs/plugin-react": "^4.4.1",
-    "eslint": "^9.26.0",
+    "@eslint/eslintrc": "3.3.7",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "eslint": "9.39.5",
     "eslint-config-next": "15.5.29",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.8.3",
-    "vitest": "^5.1.2"
+    "jsdom": "26.1.0",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   },
   "overrides": {
     "postcss": "8.5.35"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
