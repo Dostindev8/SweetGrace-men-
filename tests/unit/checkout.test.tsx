@@ -28,16 +28,16 @@ import { BankPaymentCards } from "@/components/CheckoutStepper";
 describe("checkout helpers & validation", () => {
   it("aplica máscara en vivo al teléfono dominicano", () => {
     expect(maskDominicanPhoneInput("8095551234")).toBe("(809) 555-1234");
-    expect(maskDominicanPhoneInput("18297557737")).toBe("(829) 755-7737");
+    expect(maskDominicanPhoneInput("18295486906")).toBe("(829) 548-6906");
     expect(maskDominicanPhoneInput("849")).toBe("(849)");
   });
 
   it("normaliza teléfonos dominicanos válidos (809/829/849)", () => {
     expect(normalizeDominicanPhone("8095551234")).toBe("18095551234");
-    expect(normalizeDominicanPhone("(829) 755-7737")).toBe("18297557737");
+    expect(normalizeDominicanPhone("(829) 548-6906")).toBe("18295486906");
     expect(normalizeDominicanPhone("+1-849-222-3344")).toBe("18492223344");
     expect(normalizeDominicanPhone("1 809 111 2222")).toBe("18091112222");
-    expect(formatDominicanPhoneDisplay("18297557737")).toBe("(829) 755-7737");
+    expect(formatDominicanPhoneDisplay("18295486906")).toBe("(829) 548-6906");
   });
 
   it("rechaza teléfonos inválidos o fuera de RD", () => {
@@ -165,7 +165,7 @@ describe("checkout helpers & validation", () => {
     expect(msg).not.toMatch(/@gmail\.com/i);
 
     const url = buildWhatsAppUrl(msg);
-    expect(url.startsWith("https://wa.me/18297557737?text=")).toBe(true);
+    expect(url.startsWith("https://wa.me/18295486906?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1] ?? "")).toBe(msg);
   });
 

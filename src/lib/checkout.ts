@@ -19,7 +19,7 @@ export function sanitizeText(value: string, maxLength = 300): string {
 /**
  * Normalizes a Dominican Republic phone number (809, 829, or 849).
  * Accepts optional leading +, country code 1, spaces, hyphens, dots, or parens.
- * Returns 11-digit E.164 digits without '+' (e.g. "18297557737"), or null if invalid.
+ * Returns 11-digit E.164 digits without '+' (e.g. "18295486906"), or null if invalid.
  */
 export function normalizeDominicanPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");

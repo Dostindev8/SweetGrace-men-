@@ -91,7 +91,7 @@ test.describe("Sweet Grace — Flujos E2E", () => {
 
     const waHref = await page.getByTestId("whatsapp-order-link").getAttribute("href");
     expect(waHref).toBeTruthy();
-    expect(waHref!.startsWith("https://wa.me/18297557737?text=")).toBe(true);
+    expect(waHref!.startsWith("https://wa.me/18295486906?text=")).toBe(true);
     const decoded = decodeURIComponent(waHref!.split("?text=")[1] ?? "");
     expect(decoded).toContain(orderNum!);
     expect(decoded).toContain("María López");

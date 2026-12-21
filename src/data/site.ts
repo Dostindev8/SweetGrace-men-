@@ -3,7 +3,7 @@
  * Env overrides for deploy; never invent social URLs.
  */
 
-const DEFAULT_WHATSAPP_E164 = "18297557737";
+const DEFAULT_WHATSAPP_E164 = "18295486906";
 const DEFAULT_SITE_URL = "https://sweet-grace-postres.vercel.app";
 
 const envWhatsApp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
@@ -24,7 +24,7 @@ export const SITE = {
   schedule: "",
   whatsappE164:
     envWhatsApp && envWhatsApp.length >= 10 ? envWhatsApp : DEFAULT_WHATSAPP_E164,
-  whatsappDisplay: "+1 (829) 755-7737",
+  whatsappDisplay: "+1 (829) 548-6906",
   siteUrl: envSiteUrl && envSiteUrl.startsWith("http") ? envSiteUrl : DEFAULT_SITE_URL,
   currency: "RD$",
   instagramHandle: "sweetgracesdq",
