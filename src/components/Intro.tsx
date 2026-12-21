@@ -272,7 +272,7 @@ export function Intro() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={SITE.intro.emblemSrc}
-            alt={`${SITE.name} — ${SITE.tagline}`}
+            alt={SITE.name}
             width={240}
             height={240}
             decoding="async"
@@ -282,17 +282,6 @@ export function Intro() {
 
         <p className="font-script overflow-visible px-2 text-[clamp(1.75rem,6.5svh,3.25rem)] leading-[1.2] font-bold text-[var(--teal-oscuro)] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)]">
           Sweet Grace
-        </p>
-
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 overflow-visible text-[0.9rem] leading-snug font-bold text-[var(--teal-oscuro)] sm:mt-1.5 sm:text-base">
-          <span>{SITE.tagline}</span>
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4 shrink-0 fill-[var(--rosa-fuerte)]"
-            aria-hidden="true"
-          >
-            <path d="M12 21s-6.7-4.35-9.33-7.4C.8 11.4 1.1 8.2 3.4 6.5c2-1.5 4.7-1 6.1.7L12 9l2.5-1.8c1.4-1.7 4.1-2.2 6.1-.7 2.3 1.7 2.6 4.9.73 7.1C18.7 16.65 12 21 12 21z" />
-          </svg>
         </p>
 
         <div className="mt-3 w-full max-w-[17rem] sm:mt-5 sm:max-w-xs">

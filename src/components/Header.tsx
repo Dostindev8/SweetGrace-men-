@@ -36,7 +36,7 @@ export function Header({ cartTriggerRef }: HeaderProps) {
         >
           <Image
             src={SITE.intro.emblemSrc}
-            alt={`${SITE.name} — ${SITE.tagline}`}
+            alt={SITE.name}
             fill
             priority
             quality={95}
